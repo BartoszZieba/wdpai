@@ -5,7 +5,7 @@
 MaturaKorki — aplikacja internetowa dla maturzystów szukających korepetytora z matematyki.
 Umożliwia filtrowanie profili, sprawdzanie opinii, rezerwację terminu i przeglądanie lekcji w panelu ucznia.
 
-To projekt zaliczeniowy WDPAI. Obecny etap: routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, formularze logowania i rejestracji (UI przed bazą) oraz rezerwacja POST zapisywana w sesji. Brakuje PostgreSQL i prawdziwego logowania — te elementy wchodzą w kolejnych laboratoriach.
+To projekt zaliczeniowy WDPAI. Obecny etap: Lab 7/8 — routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, formularze logowania i rejestracji (UI przed bazą) oraz rezerwacje zapisywane w PostgreSQL przez repozytoria. Brakuje prawdziwego logowania (Lab 9) i pozostałych laboratoriów 10–15.
 
 ## Architektura
 
@@ -24,10 +24,11 @@ public/index.php
 - `App\Controller\AppController` — klasa bazowa z `render()` i helperem `e()` do escapowania.
 - `App\Controller\*Controller` — przygotowują dane i wybierają widok; `SecurityController` obsługuje formularze kont.
 - `App\Validation\*Validator` — reguły formularzy rezerwacji i kont.
-- `App\Models\Booking` + `App\Support\BookingStore` — model i tymczasowy store rezerwacji w sesji.
+- `App\Database` — jedno połączenie PDO tworzone w punkcie składania aplikacji.
+- `App\Models\Tutor` + `App\Models\Booking` — typowane encje domenowe.
+- `App\Repository\TutorRepository` + `App\Repository\BookingRepository` — SQL, mapowanie i transakcje.
 - `App\Support\Session` — sesja, flash i CSRF.
 - `public/views/` — warstwa prezentacji, layout, partiale i escaping.
-- `App\Support\TutorCatalog` — statyczne dane demonstracyjne; w kolejnych labach zastąpi je repozytorium/PDO.
 
 ## Struktura katalogów
 
@@ -127,10 +128,10 @@ Oczekiwane: 200 dla istniejących tras, 404 dla `/tutors/999` i nieznanych adres
 ## Aktualny zakres
 
 - CSS, layout, motyw i nawigacja mobilna są gotowe.
-- Formularze rezerwacji i kont mają walidację serwerową, CSRF oraz PRG; rezerwacje są w sesji, nie w PostgreSQL.
+- Formularze rezerwacji i kont mają walidację serwerową, CSRF oraz PRG; rezerwacje są zapisywane w PostgreSQL w transakcji z blokadą slotu.
 - `/login` i `/register` to UI przed bazą: nie tworzą kont i nie ustawiają sesji zalogowania. Prawdziwe auth w Lab 9.
 - JavaScript: `public/js/themes.js` (motyw) i `public/js/nav.js` (menu mobilne); brak Fetch API.
-- Dane korepetytorów są statyczne (`TutorCatalog`).
+- Dane korepetytorów, slotów, opinii i rezerwacji pochodzą z PostgreSQL (`database/`).
 - Ollama nie jest częścią aplikacji; pojawia się wyłącznie jako temat Lab 4.
 
 ## Definition of done

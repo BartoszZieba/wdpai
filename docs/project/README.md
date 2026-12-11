@@ -24,7 +24,7 @@
 - plan: gotowy,
 - audyt designu: gotowy,
 - decyzje: Source Serif 4 + Inter, 1280/390, Azure, testy po stabilizacji,
-- Lab 3 CSS, motyw, wykłady CSS i Lab 6: w `main`,
-- formularze logowania/rejestracji: gotowe na branchu `feature/auth-ui` (UI, bez bazy),
+- Lab 1–6, motyw i wykłady CSS: w `main`,
+- formularze logowania/rejestracji: UI w `main`, bez tabeli `users` i sesji,
 - Lab 7/8 (PostgreSQL, PDO, encje, repozytoria, CRUD): gotowe na branchu `feature/lab7-8-database`,
-- następny krok: merge/PR Lab 7/8, potem prawdziwe auth (Lab 9).
+- następny krok: PR/merge Lab 7/8, potem prawdziwe auth (Lab 9).

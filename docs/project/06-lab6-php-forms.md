@@ -1,5 +1,8 @@
 # Lab 6 — formularze, HTTP, walidacja i obsługa błędów
 
+> **Dokument historyczny etapu Lab 6.** Rezerwacje były wtedy w sesji; obecny stan (PostgreSQL, repozytoria, transakcja) opisuje `08-lab7-8-database.md`.
+
+
 Data: 2026-11-09  
 Zakres: Lab 6 z API `subject/16` — „PHP w praktyce: formularze, żądania HTTP, walidacja danych, przekierowania i obsługa błędów”.  
 Materiały: trzy PDF-y „PHP — podstawy”, „PHP — podejście obiektowe”, „PHP — dobre praktyki”.
