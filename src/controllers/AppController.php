@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Support\Auth;
+use App\Support\Session;
+
 abstract class AppController
 {
     protected function render(string $template, array $variables = []): void
@@ -19,6 +22,10 @@ abstract class AppController
         if (!is_file($layoutPath)) {
             throw new \RuntimeException('Layout not found.');
         }
+
+        // Layout i partiale potrzebują wspólnego stanu sesji w każdym widoku.
+        $variables['currentUser'] ??= Auth::user();
+        $variables['csrfToken'] ??= Session::csrfToken();
 
         extract($variables, EXTR_SKIP);
 
@@ -41,5 +48,19 @@ abstract class AppController
     {
         header('Location: ' . $location, true, $status);
         exit;
+    }
+
+    /**
+     * Chroni akcję po stronie serwera. Samo ukrycie linku nie jest autoryzacją.
+     */
+    protected function requireLogin(?string $intendedUrl = null): void
+    {
+        if (Auth::check()) {
+            return;
+        }
+
+        $intendedUrl ??= (string) ($_SERVER['REQUEST_URI'] ?? '/dashboard');
+        Auth::rememberIntended($intendedUrl);
+        $this->redirect('/login');
     }
 }

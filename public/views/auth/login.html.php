@@ -16,7 +16,7 @@ $hasErrors = $errors !== [];
 
             <?php if ($notice !== null): ?>
                 <div class="auth-notice" role="status">
-                    <strong>Formularz wysłany.</strong>
+                    <strong>Gotowe.</strong>
                     <?= $this->e($notice) ?>
                 </div>
             <?php endif; ?>
@@ -85,7 +85,7 @@ $hasErrors = $errors !== [];
             </p>
 
             <p class="auth-stage-note">
-                Etap przed bazą danych: formularz jest gotowy, a logowanie podłączymy do PostgreSQL w Lab 7/9.
+                Po zalogowaniu sesja otrzymuje nowy identyfikator, a dane konta są dostępne tylko po stronie serwera.
             </p>
         </section>
 

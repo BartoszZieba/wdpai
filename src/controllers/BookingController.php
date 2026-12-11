@@ -8,6 +8,7 @@ use App\Exceptions\SlotUnavailableException;
 use App\Models\Booking;
 use App\Repository\BookingRepository;
 use App\Repository\TutorRepository;
+use App\Support\Auth;
 use App\Support\Session;
 use App\Validation\BookingValidator;
 
@@ -29,6 +30,10 @@ final class BookingController extends AppController
 
             return;
         }
+
+        // Rezerwacja wymaga konta; po logowaniu wracamy do tego samego terminu.
+        $this->requireLogin();
+        $currentUser = Auth::user();
 
         $old = Session::pull('old', []);
         $errors = Session::pull('errors', []);
@@ -53,8 +58,12 @@ final class BookingController extends AppController
             'tutor' => $tutor,
             'selectedSlot' => $selectedSlot,
             'note' => $note,
-            'name' => $this->stringValue($old, 'name'),
-            'email' => $this->stringValue($old, 'email'),
+            'name' => $this->stringValue($old, 'name') !== ''
+                ? $this->stringValue($old, 'name')
+                : (string) ($currentUser['name'] ?? ''),
+            'email' => $this->stringValue($old, 'email') !== ''
+                ? $this->stringValue($old, 'email')
+                : (string) ($currentUser['email'] ?? ''),
             'consent' => $this->stringValue($old, 'consent') === '1',
             'errors' => $errors,
             'csrfToken' => Session::csrfToken(),
@@ -72,8 +81,19 @@ final class BookingController extends AppController
             return;
         }
 
+        $this->requireLogin('/booking?tutor=' . $tutorId);
+        $currentUser = Auth::user();
+
+        if ($currentUser === null) {
+            $this->redirect('/login');
+        }
+
         $validator = new BookingValidator();
         $data = $validator->normalize($_POST);
+
+        // Dane właściciela rezerwacji pochodzą z sesji, nie z pola formularza.
+        $data['name'] = $currentUser['name'];
+        $data['email'] = $currentUser['email'];
 
         if (!Session::verifyCsrf($_POST['csrf_token'] ?? null)) {
             Session::flash('errors', [
@@ -95,6 +115,7 @@ final class BookingController extends AppController
 
         $booking = new Booking(
             id: 'BK-' . strtoupper(bin2hex(random_bytes(3))),
+            userId: $currentUser['id'],
             tutorId: $tutor->id,
             tutorName: $tutor->name,
             topic: $tutor->topics[0] ?? 'Korepetycje z matematyki',
@@ -122,11 +143,13 @@ final class BookingController extends AppController
 
     public function success(): void
     {
+        $this->requireLogin();
         $bookingId = Session::get('last_booking_id');
         $booking = is_string($bookingId) ? $this->bookings->find($bookingId) : null;
+        $currentUser = Auth::user();
 
-        if ($booking === null) {
-            $this->redirect('/tutors');
+        if ($booking === null || $booking->userId !== (int) ($currentUser['id'] ?? 0)) {
+            $this->redirect('/dashboard');
         }
 
         $this->render('booking-success', [

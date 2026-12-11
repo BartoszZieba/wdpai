@@ -1,5 +1,7 @@
 <?php
 $variant = $navVariant ?? 'public';
+$currentUser = $currentUser ?? null;
+$isLoggedIn = is_array($currentUser);
 $collapsible = $variant === 'public';
 $backTutorId = isset($tutor) && is_object($tutor) && isset($tutor->id) ? (int) $tutor->id : 1;
 ?>
@@ -17,7 +19,9 @@ $backTutorId = isset($tutor) && is_object($tutor) && isset($tutor->id) ? (int) $
     <?php else: ?>
         <a href="/#jak-to-dziala">Jak to działa</a>
         <a href="/tutors">Korepetytorzy</a>
-        <a href="/dashboard">Moje lekcje</a>
+        <?php if ($isLoggedIn): ?>
+            <a href="/dashboard">Moje lekcje</a>
+        <?php endif; ?>
         <a href="/#dla-korepetytorow">Dla korepetytorów</a>
     <?php endif; ?>
 </nav>

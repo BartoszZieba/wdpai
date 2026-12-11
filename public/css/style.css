@@ -393,6 +393,56 @@ input[type="checkbox"] {
     font-size: var(--text-sm);
 }
 
+.site-header__user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-header__user:hover {
+    color: var(--color-primary);
+}
+
+.site-header__user .avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: var(--text-xs);
+}
+
+.site-header__user-name {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.site-header__logout {
+    margin: 0;
+}
+
+.link-button {
+    min-height: auto;
+    padding: 0.2rem;
+    border: 0;
+    color: var(--color-ink-muted);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    color: var(--color-primary);
+}
+
 .nav-toggle {
     display: none;
     flex: 0 0 auto;
@@ -1928,6 +1978,29 @@ textarea[aria-invalid="true"] {
    15b. Logowanie i rejestracja
    -------------------------------------------------------------------------- */
 
+.booking-account {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+}
+
+.booking-account p {
+    margin: 0;
+}
+
+.booking-account strong {
+    display: block;
+    color: var(--color-ink);
+}
+
+.booking-account span {
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+}
+
 .auth-page {
     padding-block: clamp(1.5rem, 5vw, 4rem);
 }
@@ -2442,6 +2515,10 @@ textarea[aria-invalid="true"] {
     }
 
     .site-header__actions .button {
+        display: none;
+    }
+
+    .site-header__user-name {
         display: none;
     }
 }

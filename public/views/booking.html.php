@@ -79,41 +79,14 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
             <?php endif; ?>
         </fieldset>
 
-        <div class="field">
-            <label for="name">Imię i nazwisko</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="<?= $this->e($name) ?>"
-                autocomplete="name"
-                minlength="3"
-                maxlength="80"
-                required
-                <?= isset($errors['name']) ? 'aria-invalid="true" aria-describedby="name-error"' : '' ?>
-            >
-            <?php if (isset($errors['name'])): ?>
-                <p class="field-error" id="name-error"><?= $this->e($errors['name']) ?></p>
-            <?php endif; ?>
-        </div>
-
-        <div class="field">
-            <label for="email">Adres e-mail</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="<?= $this->e($email) ?>"
-                autocomplete="email"
-                maxlength="120"
-                inputmode="email"
-                required
-                <?= isset($errors['email']) ? 'aria-invalid="true" aria-describedby="email-error"' : '' ?>
-            >
-            <?php if (isset($errors['email'])): ?>
-                <p class="field-error" id="email-error"><?= $this->e($errors['email']) ?></p>
-            <?php endif; ?>
-        </div>
+        <section class="booking-account" aria-label="Dane konta">
+            <p class="eyebrow">Rezerwujesz jako</p>
+            <p>
+                <strong><?= $this->e($name) ?></strong>
+                <span><?= $this->e($email) ?></span>
+            </p>
+            <p class="field-hint">Dane pochodzą z Twojego konta. <a href="/dashboard">Przejdź do moich lekcji</a>.</p>
+        </section>
 
         <div class="field">
             <label for="note">Twoja notatka (opcjonalnie)</label>

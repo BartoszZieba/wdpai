@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Models\Booking;
 use App\Repository\BookingRepository;
+use App\Support\Auth;
 
 final class DashboardController extends AppController
 {
@@ -15,6 +16,8 @@ final class DashboardController extends AppController
 
     public function index(): void
     {
+        $this->requireLogin();
+
         $tab = (string) ($_GET['tab'] ?? 'upcoming');
 
         if (!in_array($tab, ['upcoming', 'history', 'reviews'], true)) {
@@ -64,7 +67,7 @@ final class DashboardController extends AppController
     {
         return array_map(
             static fn (Booking $booking): array => $booking->toDashboardArray(),
-            $this->bookings->findAll(),
+            $this->bookings->findByUser((int) Auth::id()),
         );
     }
 }

@@ -48,12 +48,13 @@ final class BookingRepository
 
             $statement = $this->connection->prepare(
                 'INSERT INTO bookings
-                    (id, tutor_id, topic, price, slot, student_name, email, note, status, created_at)
+                    (id, user_id, tutor_id, topic, price, slot, student_name, email, note, status, created_at)
                  VALUES
-                    (:id, :tutor_id, :topic, :price, :slot, :student_name, :email, :note, :status, :created_at)',
+                    (:id, :user_id, :tutor_id, :topic, :price, :slot, :student_name, :email, :note, :status, :created_at)',
             );
             $statement->execute([
                 'id' => $booking->id,
+                'user_id' => $booking->userId,
                 'tutor_id' => $booking->tutorId,
                 'topic' => $booking->topic,
                 'price' => $booking->price,
@@ -112,6 +113,26 @@ final class BookingRepository
         return $this->findAll();
     }
 
+    /**
+     * Rezerwacje konkretnego użytkownika — panel ucznia nie pokazuje
+     * rezerwacji innych osób.
+     *
+     * @return list<Booking>
+     */
+    public function findByUser(int $userId): array
+    {
+        $statement = $this->connection->prepare(
+            $this->selectSql() . ' WHERE b.user_id = :user_id
+             ORDER BY b.created_at DESC, b.id DESC',
+        );
+        $statement->execute(['user_id' => $userId]);
+
+        return array_map(
+            fn (array $row): Booking => $this->mapRow($row),
+            $statement->fetchAll(),
+        );
+    }
+
     public function latest(): ?Booking
     {
         $statement = $this->connection->query(
@@ -124,7 +145,7 @@ final class BookingRepository
 
     private function selectSql(): string
     {
-        return 'SELECT b.id, b.tutor_id, b.topic, b.price, b.slot,
+        return 'SELECT b.id, b.user_id, b.tutor_id, b.topic, b.price, b.slot,
                        b.student_name, b.email, b.note, b.status, b.created_at,
                        t.name AS tutor_name
                 FROM bookings b
@@ -138,6 +159,7 @@ final class BookingRepository
     {
         return new Booking(
             id: (string) $row['id'],
+            userId: $row['user_id'] === null ? null : (int) $row['user_id'],
             tutorId: (int) $row['tutor_id'],
             tutorName: (string) $row['tutor_name'],
             topic: (string) $row['topic'],
