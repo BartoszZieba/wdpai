@@ -1,6 +1,8 @@
 # Konta — formularze przed bazą danych
 
-## Status
+> **Dokument historyczny.** Ten etap opisywał formularze przed podłączeniem kont. Działające uwierzytelnianie, sesja i wylogowanie są opisane w [`10-lab9-auth.md`](10-lab9-auth.md). Poniższy tekst zachowuje pierwotne założenia UI i walidacji.
+
+## Status (historyczny)
 
 Gotowy jest **interfejs** logowania i rejestracji. To nie jest jeszcze działające uwierzytelnianie: nie ma tabeli `users`, hashy haseł ani sesji zalogowanego użytkownika. Formularze walidują dane i pokazują komunikat, że backend kont zostanie podłączony w Lab 9. Baza PostgreSQL i repozytoria są już gotowe (Lab 7/8), ale nie ma jeszcze tabeli `users`.
 

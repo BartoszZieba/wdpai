@@ -5,7 +5,7 @@
 MaturaKorki — aplikacja internetowa dla maturzystów szukających korepetytora z matematyki.
 Umożliwia filtrowanie profili, sprawdzanie opinii, rezerwację terminu i przeglądanie lekcji w panelu ucznia.
 
-To projekt zaliczeniowy WDPAI. Obecny etap: Lab 7/8 — routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, formularze logowania i rejestracji (UI przed bazą) oraz rezerwacje zapisywane w PostgreSQL przez repozytoria. Brakuje prawdziwego logowania (Lab 9) i pozostałych laboratoriów 10–15.
+To projekt zaliczeniowy WDPAI. Obecny etap: Lab 9 — routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, rezerwacje w PostgreSQL oraz działające konta: rejestracja, logowanie, sesja, CSRF i wylogowanie. Pozostałe laboratoria 10–15 są przed nami.
 
 ## Architektura
 
@@ -71,6 +71,7 @@ public/index.php
 | POST | `/login` | `SecurityController::loginSubmit` |
 | GET | `/register` | `SecurityController::register` |
 | POST | `/register` | `SecurityController::registerSubmit` |
+| POST | `/logout` | `SecurityController::logout` |
 | — | nieznany adres | `DefaultController::notFound` + 404 |
 
 ## Uruchamianie i weryfikacja
@@ -129,9 +130,9 @@ Oczekiwane: 200 dla istniejących tras, 404 dla `/tutors/999` i nieznanych adres
 
 - CSS, layout, motyw i nawigacja mobilna są gotowe.
 - Formularze rezerwacji i kont mają walidację serwerową, CSRF oraz PRG; rezerwacje są zapisywane w PostgreSQL w transakcji z blokadą slotu.
-- `/login` i `/register` to UI przed bazą: nie tworzą kont i nie ustawiają sesji zalogowania. Prawdziwe auth w Lab 9.
+- `/login`, `/register` i `POST /logout` obsługują prawdziwe konta w tabeli `users`; hasła są hashowane, sesja jest odnawiana po logowaniu, a `/dashboard`, `/booking` i `/booking/success` są chronione po stronie serwera.
 - JavaScript: `public/js/themes.js` (motyw) i `public/js/nav.js` (menu mobilne); brak Fetch API.
-- Dane korepetytorów, slotów, opinii i rezerwacji pochodzą z PostgreSQL (`database/`).
+- Dane korepetytorów, slotów, opinii, rezerwacji i kont pochodzą z PostgreSQL (`database/`).
 - Ollama nie jest częścią aplikacji; pojawia się wyłącznie jako temat Lab 4.
 
 ## Definition of done

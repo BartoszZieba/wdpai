@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-11-27: **Lab 1–8 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, PR przed merge’em), **Lab 9 tylko UI**, Lab 10–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 9–15.
+Stan na 2026-12-11: **Lab 1–9 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`; PR-y przed merge’em), Lab 10–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 10–15.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -26,7 +26,7 @@ Stan na 2026-11-27: **Lab 1–8 gotowe** (Lab 7/8 na branchu `feature/lab7-8-dat
 | 6 | PHP: formularze, walidacja, przekierowania, błędy | 9, 13, 20–24 (część), 27 (część) | brakuje pełnego auth i CSRF |
 | 7 | PostgreSQL, ERD, SQL, PDO | 6, 10, 11, 12, 26 | trzeba dodać eksport `.sql` i FK |
 | 8 | OOP, modele, repozytoria, CRUD, mapowanie | 5, 10, 26, 28, 29 | kluczowy lab dla warunku koniecznego |
-| 9 | Auth, sesja, role, uprawnienia, logout | 20, 21, 22, 23, 24 | pełny przepływ konta |
+| 9 | Auth, sesja, role, uprawnienia, logout | 20, 21, 22, 23, 24 | pełny przepływ konta; autoryzacja rolami w panelach do Lab 10+ |
 | 10 | JavaScript: DOM, zdarzenia, walidacja | 14 | trzeba podzielić kod na moduły |
 | 11 | Fetch API / AJAX | 15 | brak materiałów w API — zrobić z opisu |
 | 12 | Security Bingo, CSRF, XSS, SQLi, sesje | 27 | obowiązkowa tabela dowodów w README |
@@ -61,7 +61,7 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 6 | ERD Mermaid | ✅ | diagram w `docs/project/08-lab7-8-database.md` |
 | 7 | Git | ✅ | małe commity, branche, PR, merge commit |
 | 8 | Realizacja tematu | ❌ | widoki są statyczne, brak przepływu rezerwacji |
-| 9 | HTML | ✅ | semantyka, partiale, formularz POST, błędy pól i CSRF; brak auth |
+| 9 | HTML | ✅ | semantyka, partiale, formularz POST, błędy pól, CSRF i formularze auth |
 | 10 | PostgreSQL | ✅ | PDO, prepared statements, transakcja rezerwacji |
 | 11 | Złożoność bazy | ✅ | 6 tabel, FK, CHECK, indeksy, trigger |
 | 12 | Eksport `.sql` | ✅ | `database/001_schema.sql` + `002_seed.sql` |
@@ -72,14 +72,14 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 17 | Responsywność | 🟡 | 360/390/768/1280 bez poziomego scrolla; czeka na merge |
 | 18 | Dark/light | 🟡 | przełącznik + system + `localStorage`; do potwierdzenia w audycie WCAG |
 | 19 | WCAG | ❌ | brak raportu |
-| 20 | Logowanie | ❌ | brak |
-| 21 | Sesja | ❌ | brak |
-| 22 | Uprawnienia | ❌ | brak |
-| 23 | Role | ❌ | brak |
-| 24 | Wylogowanie | ❌ | brak |
+| 20 | Logowanie | ✅ | e-mail + hasło, `password_verify`, generyczny błąd |
+| 21 | Sesja | ✅ | `session_regenerate_id(true)`, HttpOnly/SameSite, dane tylko po stronie serwera |
+| 22 | Uprawnienia | 🟡 | chronione `/dashboard`, `/booking`, `/booking/success`; pełne role w panelach do Lab 10+ |
+| 23 | Role | 🟡 | `student/tutor/admin` w bazie i UI; brak paneli rolnych |
+| 24 | Wylogowanie | ✅ | `POST /logout` + CSRF, czyszczenie sesji i cookie |
 | 25 | Widok/trigger/funkcja/transakcja | ❌ | brak |
 | 26 | JOIN + FK | ✅ | JOIN w `BookingRepository`, FK w schemacie |
-| 27 | Security Bingo | 🟡 | CSRF, escaping i sesja są; brak SQLi/auth/upload demo |
+| 27 | Security Bingo | 🟡 | CSRF, escaping, sesja i auth są; brak demo SQLi/upload |
 | 28 | Brak replikacji | 🟡 | są partiale i `AppController::e()`, ale logika jest w kontrolerach |
 | 29 | Czystość kodu | 🟡 | prosty kod, ale brak warstw i testów |
 | 30 | Tłumaczenia | ❌ | brak |
@@ -296,13 +296,14 @@ Kryteria: 5, 6, 10, 11, 12, 26, 28, 29.
 
 Kryteria: 20–24.
 
-- [x] Formularze `/login` i `/register` + walidacja + CSRF (UI przed bazą).
-- [ ] Tabela `users`, `password_hash`, `password_verify`.
-- [ ] `SecurityController` login/register/logout z prawdziwą sesją.
-- [ ] `session_regenerate_id(true)`, cookie HttpOnly/SameSite.
-- [ ] Role `student/tutor/admin`, middleware/guard.
-- [ ] Chronione trasy i 401/403.
-- [ ] Konta demo w README.
+- [x] Formularze `/login` i `/register` + walidacja + CSRF.
+- [x] Tabela `users`, `password_hash`, `password_verify`.
+- [x] `SecurityController` login/register/logout z prawdziwą sesją.
+- [x] `session_regenerate_id(true)`, cookie HttpOnly/SameSite.
+- [x] Role `student/tutor/admin` w bazie i UI.
+- [x] Chronione trasy `/dashboard`, `/booking`, `/booking/success`.
+- [x] Konta demo w README.
+- [ ] Autoryzacja rolami w panelach korepetytora/admina (Lab 10+).
 
 ### P4 — rezerwacje, panele, JS, Fetch
 

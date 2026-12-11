@@ -16,14 +16,14 @@ Projekt prowadzącego jest materiałem dydaktycznym. Nasz projekt jest rozwinię
 | Obszar | Prowadzący | My | Główny powód |
 |---|---|---|---|
 | Połączenie z DB | singleton `Database::getInstance()` | jedno PDO tworzone w `public/index.php` | brak globalnego stanu, testowalność |
-| Repozytoria | abstrakcyjne `Repository` + `ProjectRepository`, `UsersRepository` | osobne `TutorRepository`, `BookingRepository` | różne odpowiedzialności, jawna kompozycja |
-| Encje | `App\Model\Project` (gettery) | `Tutor`, `Booking` (`readonly`) | niemutowalność, reguły domenowe |
-| CRUD | create/read projektów, create/read użytkowników | pełny CRUD tutorów, create/read rezerwacji | wymaganie Lab 8 |
-| Schemat | `users` + `projects` | 6 tabel domenowych z FK/CHECK | relacje, integralność |
+| Repozytoria | abstrakcyjne `Repository` + `ProjectRepository`, `UsersRepository` | osobne `TutorRepository`, `BookingRepository`, `UserRepository` | różne odpowiedzialności, jawna kompozycja |
+| Encje | `App\Model\Project` (gettery) | `Tutor`, `Booking`, `User` (`readonly`) | niemutowalność, reguły domenowe |
+| CRUD | create/read projektów, create/read użytkowników | pełny CRUD tutorów, create/read rezerwacji i użytkowników | wymaganie Lab 8/9 |
+| Schemat | `users` + `projects` | `users` + 6 tabel domenowych z FK/CHECK | relacje, integralność |
 | Transakcje | brak | rezerwacja w transakcji + `FOR UPDATE` | wyścig o ten sam termin |
 | DI | kontroler sam tworzy repozytorium | fabryka kontrolerów w routerze | jawne zależności, testy |
-| Auth | pełne logowanie/rejestracja/logout | tylko UI, bez tabeli `users` i sesji | Lab 9 jest osobnym etapem |
-| Dokumentacja | README/AGENTS częściowo nieaktualne | README + `docs/project/08` | ocena Lab 15 i utrzymanie |
+| Auth | pełne logowanie/rejestracja/logout | pełne logowanie/rejestracja/logout + sesja, CSRF i `bookings.user_id` | Lab 9 domknięty; autoryzacja rolami w panelach później |
+| Dokumentacja | README/AGENTS częściowo nieaktualne | README + `docs/project/08` + `docs/project/10` | ocena Lab 15 i utrzymanie |
 
 ## 3. Różnice szczegółowe
 
@@ -247,22 +247,21 @@ Projekt prowadzącego jest materiałem dydaktycznym. Nasz projekt jest rozwinię
 
 **My**
 
-- Formularze `/login` i `/register` mają walidację, CSRF i PRG.
-- Rezerwacja ma CSRF, walidację i bezpieczne zapytania.
-- **Nie mamy** tabeli `users`, `password_hash`, `password_verify` ani sesji zalogowania — to Lab 9.
-- Nie udajemy, że auth działa: UI pokazuje komunikat, że backend kont będzie w Lab 9.
+- Mamy realne logowanie i rejestrację: `password_hash()` / `password_verify()`, CSRF, `session_regenerate_id(true)`, `POST /logout`.
+- Tabela `users` ma unikalny indeks na `LOWER(email)`; rezerwacje mają `user_id` i są filtrowane po właścicielu.
+- Chronione są `/dashboard`, `/booking` i `/booking/success`; gość wraca do zapamiętanego URL po logowaniu.
+- Role `student/tutor/admin` są w bazie i UI, ale jeszcze nie sterują panelami.
 
 **Dlaczego**
 
-- To jedyny obszar, w którym prowadzący jest wyraźnie dalej.
-- Nie chcieliśmy robić auth „po łebkach” tylko po to, żeby odhaczyć Lab 9.
-- Bezpieczeństwo formularzy było już w Lab 6; nie cofaliśmy go do `var_dump`.
-- Kolejny krok to pełne auth oparte na `users`, ale jako osobny, domknięty etap.
+- Lab 9 został domknięty po porównaniu z prowadzącym; nie zostawiliśmy formularza, który tylko udaje logowanie.
+- Bezpieczeństwo formularzy było już w Lab 6, więc auth dołożyliśmy jako spójny, testowany przepływ, a nie `var_dump`.
+- Dane właściciela rezerwacji są brane z sesji, nie z pól formularza — to ogranicza podmianę e-maila.
 
 **Koszt**
 
-- Kryteria 20–24 pozostają niespełnione do Lab 9.
-- Użytkownik widzi formularz, który nie tworzy konta.
+- Pełna autoryzacja rolami (panel korepetytora/admina) pozostaje do Lab 10+.
+- Brak resetu hasła, weryfikacji e-mail i rate limitingu.
 
 ### 3.10. Widoki i dane
 
@@ -356,7 +355,7 @@ Projekt prowadzącego jest materiałem dydaktycznym. Nasz projekt jest rozwinię
 - Brak migracji; schemat jest init SQL.
 - Brak testów automatycznych.
 - Brak paneli CRUD dla admina/korepetytora.
-- **Auth nadal nieukończony (Lab 9)** — to realna luka, nie „plus”.
+- **Autoryzacja rolami nadal nieukończona** — panel korepetytora/admina to Lab 10+.
 - Większy próg wejścia dla czytającego kod pierwszy raz.
 
 ### Podejście prowadzącego — plusy
@@ -404,7 +403,7 @@ W naszym projekcie są relacje, współbieżność, role i 36 kryteriów, więc 
 - Brak migracji — trzeba uważać przy zmianie schematu.
 - Relacje nie są zapisywane przez `TutorRepository` — do uzupełnienia w panelu admina.
 - Brak testów automatycznych — Lab 14.
-- Brak prawdziwego auth — Lab 9.
+- Brak pełnej autoryzacji rolami — Lab 10+.
 - Więcej kodu = większa powierzchnia na błędy; dlatego testy HTTP i `php -l` są obowiązkowe.
 - Dokumentacja musi być aktualizowana razem z kodem; inaczej wróci problem prowadzącego.
 
@@ -417,7 +416,7 @@ Na pytanie „dlaczego tak?” warto odpowiadać krótko:
 - **`mapRow()`** — bo `FETCH_CLASS` omija konstruktor i `readonly`; prowadzący też mapuje ręcznie.
 - **Transakcja + `FOR UPDATE`** — bo bez tego dwie osoby mogą zarezerwować ten sam slot.
 - **6 tabel** — bo domena ma tematy, sloty, opinie i rezerwacje; to nie jest sztuczna normalizacja.
-- **Brak auth** — bo Lab 9 jest osobnym etapem; nie udajemy, że formularz logowania to logowanie.
+- **Role dopiero w panelach** — bo Lab 9 domknął logowanie i sesję; autoryzacja rolami to Lab 10+.
 - **Więcej kodu** — świadomy koszt testowalności i integralności; nie „przepych” na siłę.
 
-Najważniejsze: **projekt prowadzącego nie jest zły**. To szkic dydaktyczny, który aktualnie ma lepszy auth niż my. Nasza wersja rozwija ten sam pomysł na warstwy pod realną domenę i wymagania końcowe.
+Najważniejsze: **projekt prowadzącego nie jest zły**. To szkic dydaktyczny z pełnym auth; nasza wersja domknęła Lab 9 i rozwija ten sam pomysł na warstwy pod realną domenę i wymagania końcowe.

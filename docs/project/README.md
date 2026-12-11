@@ -12,6 +12,7 @@
 | `07-auth-ui.md` | formularze logowania/rejestracji przed bazą; routing, walidacja, CSRF |
 | `08-lab7-8-database.md` | Lab 7/8: PostgreSQL, PDO, encje, repozytoria, CRUD, transakcja, testy |
 | `09-porownanie-z-projektem-prowadzacego.md` | porównanie z projektem prowadzącego: różnice, plusy/minusy, uzasadnienia decyzji |
+| `10-lab9-auth.md` | Lab 9: rejestracja, logowanie, sesja, CSRF, ochrona stron, wylogowanie |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
@@ -26,6 +27,6 @@
 - audyt designu: gotowy,
 - decyzje: Source Serif 4 + Inter, 1280/390, Azure, testy po stabilizacji,
 - Lab 1–6, motyw i wykłady CSS: w `main`,
-- formularze logowania/rejestracji: UI w `main`, bez tabeli `users` i sesji,
 - Lab 7/8 (PostgreSQL, PDO, encje, repozytoria, CRUD): gotowe na branchu `feature/lab7-8-database`,
-- następny krok: PR/merge Lab 7/8, potem prawdziwe auth (Lab 9).
+- Lab 9 (konta, sesja, CSRF, ochrona stron, wylogowanie): gotowe na branchu `feature/lab9-auth`,
+- następny krok: merge Lab 7/8 i Lab 9, potem Lab 10+ (JS/Fetch, panele, security).

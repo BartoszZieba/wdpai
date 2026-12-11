@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu **Projektowanie Aplikacji Internetowych (WDPAI
 
 Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematyki. Pozwala filtrować profile po poziomie i dziale, sprawdzić opinie, zarezerwować termin i zarządzać lekcjami w panelu ucznia.
 
-> Etap Lab 7/8: dane korepetytorów, terminów, opinii i rezerwacji są w PostgreSQL, a aplikacja korzysta z PDO, encji i repozytoriów. Formularz rezerwacji zapisuje dane w bazie w transakcji i blokuje wybrany termin. Formularze logowania i rejestracji są nadal UI-only — prawdziwe konta pojawią się w Lab 9.
+> Etap Lab 9: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie. Formularz rezerwacji zapisuje dane w bazie w transakcji i blokuje wybrany termin.
 
 ## Funkcje
 
@@ -16,7 +16,7 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | Rezerwacja | Formularz POST: termin, dane, notatka, zgoda; walidacja, CSRF i zapis w transakcji (`/booking`) |
 | Potwierdzenie | Numer zgłoszenia i status „Oczekuje na akceptację” (`/booking/success`) |
 | Panel ucznia | Najbliższe lekcje, historia i opinie z bazy (`/dashboard`) |
-| Konta | Formularze logowania (`/login`) i rejestracji (`/register`); walidacja i CSRF, bez zapisu do bazy |
+| Konta | Rejestracja, logowanie i wylogowanie; hasła jako `password_hash`, sesja, CSRF i ochrona stron |
 | Motyw | Przełącznik light/dark w nagłówku, zapamiętywany w `localStorage` |
 | Nawigacja mobilna | Hamburger, panel pełnoekranowy, obsługa `Escape` i fokusu |
 | Druk | Osobny widok `@media print` bez nawigacji i formularzy |
@@ -74,14 +74,14 @@ docker compose up -d --build
 | POST | `/login` | `SecurityController::loginSubmit` |
 | GET | `/register` | `SecurityController::register` |
 | POST | `/register` | `SecurityController::registerSubmit` |
+| POST | `/logout` | `SecurityController::logout` |
 | — | nieznany adres | `DefaultController::notFound` + HTTP 404 |
 
 ## Rezerwacja (Lab 6)
 
-Formularz `POST /booking` jest walidowany po stronie serwera:
+Formularz `POST /booking` jest dostępny tylko dla zalogowanego użytkownika i walidowany po stronie serwera:
 
-- imię i nazwisko: 3–80 znaków,
-- e-mail: poprawny adres, maks. 120 znaków,
+- dane osoby rezerwującej: pobierane z sesji, nie z pól formularza,
 - termin: musi pochodzić z listy slotów korepetytora,
 - notatka: maks. 300 znaków,
 - zgoda: wymagana,
@@ -91,11 +91,21 @@ Po sukcesie aplikacja robi przekierowanie `303` na `/booking/success` (wzorzec P
 
 > Rezerwacja jest zapisywana w PostgreSQL przez `BookingRepository::save()` w transakcji. Wybrany termin jest blokowany przez `SELECT ... FOR UPDATE`; drugie równoległe żądanie na ten sam slot kończy się błędem „Ten termin został właśnie zajęty”.
 
-## Konta (UI przed bazą)
+## Konta (Lab 9)
 
-Strony `/login` i `/register` mają pełne formularze, walidację serwerową, CSRF i przekierowania PRG. Nie tworzą jeszcze kont i nie logują użytkownika — po poprawnym wysłaniu pokazują komunikat, że backend kont zostanie podłączony w Lab 9. Rejestracja pozwala wybrać rolę ucznia lub korepetytora (`/register?role=tutor`).
+Rejestracja tworzy konto w tabeli `users`, zapisuje hasło przez `password_hash()` i po sukcesie przenosi na `/login?registered=1`. Logowanie sprawdza `password_verify()`, a po sukcesie wywołuje `session_regenerate_id(true)`; nieudane logowanie zawsze pokazuje ten sam komunikat „Nieprawidłowy e-mail lub hasło.”. Formularze mają CSRF, walidację serwerową i przekierowania PRG. Wylogowanie to `POST /logout` z tokenem CSRF — czyści sesję i cookie.
 
-Szczegóły: `docs/project/07-auth-ui.md`.
+Strony `/dashboard`, `/booking` i `/booking/success` są chronione po stronie serwera. Panel ucznia pokazuje wyłącznie rezerwacje zalogowanego użytkownika; dane właściciela rezerwacji są brane z sesji, a nie z pól formularza. Po wejściu na chroniony adres jako gość aplikacja zapamiętuje docelowy URL i wraca do niego po logowaniu.
+
+Konta demo (hasło `MaturaKorki123!`):
+
+| Rola | E-mail |
+|---|---|
+| Uczeń | `student@maturakorki.pl` |
+| Korepetytor | `tutor@maturakorki.pl` |
+| Admin | `admin@maturakorki.pl` |
+
+Szczegóły: `docs/project/10-lab9-auth.md`. Historyczny opis samych formularzy: `docs/project/07-auth-ui.md`.
 
 ## Struktura projektu
 
@@ -117,16 +127,16 @@ Szczegóły: `docs/project/07-auth-ui.md`.
     ├── Routing.php        # router (regex, parametry ścieżki)
     ├── controllers/       # AppController + kontrolery widoków + SecurityController
     ├── Database.php       # połączenie PDO z PostgreSQL
-    ├── Models/            # Tutor, Booking — encje readonly
-    ├── Repository/        # TutorRepository, BookingRepository — SQL i mapowanie
-    ├── Exceptions/        # SlotUnavailableException
+    ├── Models/            # Tutor, Booking, User — encje readonly
+    ├── Repository/        # TutorRepository, BookingRepository, UserRepository
+    ├── Exceptions/        # SlotUnavailableException, EmailAlreadyExistsException
     ├── Validation/        # BookingValidator, AuthValidator — reguły formularzy
-    └── Support/           # Session (CSRF, flash); dane są już w DB
+    └── Support/           # Session (CSRF, flash), Auth (sesja użytkownika)
 ```
 
 Przepływ żądania: `public/index.php` → `App\Routing` → kontroler → `AppController::render()` → widok → `layout.html.php`. Zależności (PDO i repozytoria) są składane w `public/index.php` i przekazywane kontrolerom przez fabrykę w routerze.
 
-Dane korepetytorów, terminów, opinii i rezerwacji pochodzą z PostgreSQL. Schemat i seed: `database/001_schema.sql` i `database/002_seed.sql`; szczegóły: `docs/project/08-lab7-8-database.md`.
+Dane korepetytorów, terminów, opinii, rezerwacji i kont pochodzą z PostgreSQL. Schemat i seed: `database/001_schema.sql` i `database/002_seed.sql`; szczegóły: `docs/project/08-lab7-8-database.md` i `docs/project/10-lab9-auth.md`.
 
 ## Konfiguracja
 
