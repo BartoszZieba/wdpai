@@ -11,6 +11,7 @@
 | `06-lab6-php-forms.md` | Lab 6: POST, walidacja, CSRF, PRG, błędy, potwierdzenie |
 | `07-auth-ui.md` | formularze logowania/rejestracji przed bazą; routing, walidacja, CSRF |
 | `08-lab7-8-database.md` | Lab 7/8: PostgreSQL, PDO, encje, repozytoria, CRUD, transakcja, testy |
+| `09-porownanie-z-projektem-prowadzacego.md` | porównanie z projektem prowadzącego: różnice, plusy/minusy, uzasadnienia decyzji |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
