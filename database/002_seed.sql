@@ -3,6 +3,18 @@
 
 BEGIN;
 
+-- Konta demonstracyjne. Hasło do wszystkich: MaturaKorki123!
+-- Hash jest tylko danymi demo — nie jest prawdziwym sekretem produkcyjnym.
+INSERT INTO users (id, name, email, password_hash, role) VALUES
+    (1, 'Zosia Nowak', 'student@maturakorki.pl',
+     '$2y$10$pgWZlhJAtViOvXz4VavFculIUqsNYzterXKpXZuzkG9EzMW7dGUaq', 'student'),
+    (2, 'Michał K.', 'tutor@maturakorki.pl',
+     '$2y$10$pgWZlhJAtViOvXz4VavFculIUqsNYzterXKpXZuzkG9EzMW7dGUaq', 'tutor'),
+    (3, 'Admin MaturaKorki', 'admin@maturakorki.pl',
+     '$2y$10$pgWZlhJAtViOvXz4VavFculIUqsNYzterXKpXZuzkG9EzMW7dGUaq', 'admin');
+
+SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT MAX(id) FROM users), TRUE);
+
 INSERT INTO tutors
     (id, name, initials, headline, level, price, rating, reviews_count,
      lessons_count, experience_years, next_slot, bio, education, status)
@@ -91,16 +103,16 @@ VALUES
 
 -- Rezerwacje demonstracyjne pokazują wszystkie statusy w panelu.
 INSERT INTO bookings
-    (id, tutor_id, topic, price, slot, student_name, email, note, status, created_at)
+    (id, user_id, tutor_id, topic, price, slot, student_name, email, note, status, created_at)
 VALUES
-    ('BK-DEMO-001', 1, 'Geometria analityczna', 110, 'czw. 29.10 18:00',
-     'Zosia Nowak', 'zosia@example.com', 'Mam problem z wektorami.', 'pending', '2026-10-20 10:00:00+02'),
-    ('BK-DEMO-002', 2, 'Prawdopodobieństwo', 95, 'wt. 03.11 17:00',
-     'Kuba Lis', 'kuba@example.com', '', 'accepted', '2026-10-21 12:30:00+02'),
-    ('BK-DEMO-003', 3, 'Trygonometria', 130, 'wt. 20.10 17:00',
-     'Ola Kot', 'ola@example.com', 'Proszę o zadania z arkuszy.', 'completed', '2026-10-10 09:15:00+02'),
-    ('BK-DEMO-004', 4, 'Planimetria', 85, 'czw. 15.10 18:00',
-     'Michał Dudek', 'michal@example.com', '', 'cancelled', '2026-10-01 18:40:00+02');
+    ('BK-DEMO-001', 1, 1, 'Geometria analityczna', 110, 'czw. 29.10 18:00',
+     'Zosia Nowak', 'student@maturakorki.pl', 'Mam problem z wektorami.', 'pending', '2026-10-20 10:00:00+02'),
+    ('BK-DEMO-002', 1, 2, 'Prawdopodobieństwo', 95, 'wt. 03.11 17:00',
+     'Zosia Nowak', 'student@maturakorki.pl', '', 'accepted', '2026-10-21 12:30:00+02'),
+    ('BK-DEMO-003', 1, 3, 'Trygonometria', 130, 'wt. 20.10 17:00',
+     'Zosia Nowak', 'student@maturakorki.pl', 'Proszę o zadania z arkuszy.', 'completed', '2026-10-10 09:15:00+02'),
+    ('BK-DEMO-004', 1, 4, 'Planimetria', 85, 'czw. 15.10 18:00',
+     'Zosia Nowak', 'student@maturakorki.pl', '', 'cancelled', '2026-10-01 18:40:00+02');
 
 -- Terminy z aktywnymi rezerwacjami demonstracyjnymi nie są już wolne.
 UPDATE tutor_slots SET is_available = FALSE

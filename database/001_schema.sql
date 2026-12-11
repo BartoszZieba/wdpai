@@ -1,5 +1,17 @@
--- MaturaKorki — schemat bazy danych (Lab 7/8)
+-- MaturaKorki — schemat bazy danych (Lab 7/8 + Lab 9)
 -- Uruchamiany automatycznie przez PostgreSQL w kontenerze przy pierwszym starcie.
+
+CREATE TABLE users (
+    id            BIGSERIAL PRIMARY KEY,
+    name          VARCHAR(120) NOT NULL,
+    email         VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role          VARCHAR(20) NOT NULL DEFAULT 'student'
+                  CHECK (role IN ('student', 'tutor', 'admin')),
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX users_email_unique ON users (LOWER(email));
 
 CREATE TABLE tutors (
     id              BIGSERIAL PRIMARY KEY,
@@ -56,6 +68,7 @@ CREATE TABLE tutor_reviews (
 
 CREATE TABLE bookings (
     id           VARCHAR(20) PRIMARY KEY,
+    user_id      BIGINT REFERENCES users (id) ON DELETE SET NULL,
     tutor_id     BIGINT NOT NULL REFERENCES tutors (id) ON DELETE RESTRICT,
     topic        VARCHAR(120) NOT NULL,
     price        INTEGER NOT NULL CHECK (price > 0),
@@ -71,6 +84,7 @@ CREATE TABLE bookings (
 CREATE INDEX idx_tutors_status ON tutors (status);
 CREATE INDEX idx_tutor_slots_tutor ON tutor_slots (tutor_id);
 CREATE INDEX idx_tutor_reviews_tutor ON tutor_reviews (tutor_id);
+CREATE INDEX idx_bookings_user ON bookings (user_id);
 CREATE INDEX idx_bookings_tutor ON bookings (tutor_id);
 CREATE INDEX idx_bookings_created ON bookings (created_at DESC);
 
