@@ -1,5 +1,7 @@
 # Lab 2 — jak przedstawić prowadzącemu
 
+> **Dokument historyczny etapu Lab 2.** Dane z `TutorCatalog` zostały zastąpione przez PostgreSQL i repozytoria w Lab 7/8; aktualny stan opisuje `../project/08-lab7-8-database.md`.
+
 ## Gdzie co jest
 
 | Co | Gdzie |

@@ -2,7 +2,7 @@
 
 ## Źródła
 
-- Wykład 1: „W03 — wprowadzenie do CSS” (transkrypcja w `lecture1.txt`).
+- Wykład 1: „W03 — wprowadzenie do CSS” (transkrypcja poza repozytorium, w folderze roboczym `wdpai/lecture1.txt`).
 - Wykład 2: „CSS: pozycjonowanie relatywne, absolutne, fixed, flex-wrap, media queries”.
 - Wykład 1 zamyka się prośbą o wdrożenie zmian w projektach i przerobienie teorii/zadań z **Laboratorium 3**.
 

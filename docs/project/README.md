@@ -11,6 +11,7 @@
 | `06-lab6-php-forms.md` | Lab 6: POST, walidacja, CSRF, PRG, błędy, potwierdzenie |
 | `07-auth-ui.md` | formularze logowania/rejestracji przed bazą; routing, walidacja, CSRF |
 | `08-lab7-8-database.md` | Lab 7/8: PostgreSQL, PDO, encje, repozytoria, CRUD, transakcja, testy |
+| `09-porownanie-z-projektem-prowadzacego.md` | porównanie z projektem prowadzącego: różnice, plusy/minusy, uzasadnienia decyzji |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
@@ -24,7 +25,7 @@
 - plan: gotowy,
 - audyt designu: gotowy,
 - decyzje: Source Serif 4 + Inter, 1280/390, Azure, testy po stabilizacji,
-- Lab 3 CSS, motyw, wykłady CSS i Lab 6: w `main`,
-- formularze logowania/rejestracji: gotowe na branchu `feature/auth-ui` (UI, bez bazy),
+- Lab 1–6, motyw i wykłady CSS: w `main`,
+- formularze logowania/rejestracji: UI w `main`, bez tabeli `users` i sesji,
 - Lab 7/8 (PostgreSQL, PDO, encje, repozytoria, CRUD): gotowe na branchu `feature/lab7-8-database`,
-- następny krok: merge/PR Lab 7/8, potem prawdziwe auth (Lab 9).
+- następny krok: PR/merge Lab 7/8, potem prawdziwe auth (Lab 9).

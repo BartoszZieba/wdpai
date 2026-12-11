@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Aktualny szkielet Lab 2 realnie daje około **7–8 / 36 pkt (2.0)**. To normalny etap pośredni, ale nie jest jeszcze projektem zaliczeniowym.
+Stan na 2026-11-27: **Lab 1–8 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, PR przed merge’em), **Lab 9 tylko UI**, Lab 10–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 9–15.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -253,14 +253,14 @@ Dodatki pod kryteria:
 
 ### P0 — zamrożenie designu i porządki (teraz)
 
-- [ ] Wyeksportować poprawione 10 frame’ów z Figmy (PNG 1x desktop, 2x mobile + PDF).
+- [x] Wyeksportować poprawione 10 frame’ów z Figmy (PNG 1x desktop, 2x mobile + PDF).
 - [x] Sprawdzić tokeny: tło `#FBF8F3`, primary `#1F5F5B`, akcent `#E8A33D`, fonty **Source Serif 4 / Inter**.
 - [x] Zaktualizować `docs/prototype/01-design-tokens.md` do finalnej Figmy (font, 1280/390, promienie).
 - [x] Uporządkować `docs/prototype/`: historyczne pliki w `archive/`.
 - [x] S6/S7: **oba minimalne, ale funkcjonalne**; różnice w `02-panele-s6-s7.md`.
 - [x] Deploy: **Azure**; bez publicznego URL kryterium 36 = 0.
 - [x] Commitować `docs/` na branchu `docs/project-plan` (nie mieszać z kodem).
-- [x] Uporządkować surowe screeny/PDF: `wdpai/figma_export/` = finalne źródło, `wdpai/archive/` = historia; repo zawiera tylko `docs/`.
+- [x] Uporządkować surowe screeny/PDF: `wdpai/figma_export/` = finalne źródło; historyczne screeny i `wdpai/archive/` zostały usunięte, repo zawiera tylko `docs/`.
 
 ### P1 — Lab 3: CSS i responsywność
 
