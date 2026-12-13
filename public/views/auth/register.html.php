@@ -44,6 +44,7 @@ $roleDescriptions = [
                 class="auth-form"
                 action="/register"
                 method="post"
+                data-validate="register"
                 novalidate
                 <?= $hasErrors ? 'aria-describedby="register-errors"' : '' ?>
             >

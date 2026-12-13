@@ -4,6 +4,7 @@ $name = isset($name) && is_string($name) ? $name : '';
 $email = isset($email) && is_string($email) ? $email : '';
 $consent = isset($consent) && $consent === true;
 $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
+$noteDescribedBy = 'note-counter' . (isset($errors['note']) ? ' note-error' : '');
 ?>
 <main class="booking-page">
     <ol class="stepper" aria-label="Kroki rezerwacji">
@@ -36,14 +37,23 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
         </div>
     <?php endif; ?>
 
-    <?php if ($selectedSlot !== '' && !isset($errors['slot'])): ?>
-        <p role="status">Wybrany termin: <strong><?= $this->e($selectedSlot) ?></strong></p>
-    <?php endif; ?>
+    <p
+        class="booking-selected"
+        id="booking-selected-status"
+        role="status"
+        aria-live="polite"
+        <?= ($selectedSlot === '' || isset($errors['slot'])) ? 'hidden' : '' ?>
+    >
+        <?php if ($selectedSlot !== '' && !isset($errors['slot'])): ?>
+            Wybrany termin: <strong><?= $this->e($selectedSlot) ?></strong>
+        <?php endif; ?>
+    </p>
 
     <form
         class="booking-form"
         action="/booking"
         method="post"
+        data-validate="booking"
         novalidate
         <?= $errors !== [] ? 'aria-describedby="form-errors"' : '' ?>
     >
@@ -96,13 +106,15 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
                 rows="4"
                 maxlength="300"
                 placeholder="Np. mam problem z wektorami. Max 300 znaków."
-                <?= isset($errors['note']) ? 'aria-invalid="true" aria-describedby="note-error"' : '' ?>
+                aria-describedby="<?= $this->e($noteDescribedBy) ?>"
+                <?= isset($errors['note']) ? 'aria-invalid="true"' : '' ?>
             ><?= $this->e($note) ?></textarea>
             <?php if (isset($errors['note'])): ?>
                 <p class="field-error" id="note-error"><?= $this->e($errors['note']) ?></p>
-            <?php else: ?>
-                <p class="field-hint">Maksymalnie 300 znaków.</p>
             <?php endif; ?>
+            <p class="field-hint field-hint--counter" id="note-counter" aria-live="polite">
+                <span data-note-count><?= function_exists('mb_strlen') ? mb_strlen($note) : strlen($note) ?></span>/300 znaków
+            </p>
         </div>
 
         <div class="checkbox-field">
@@ -124,6 +136,10 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
         <section aria-labelledby="summary-title">
             <h2 id="summary-title">Podsumowanie</h2>
             <dl>
+                <div id="booking-summary-slot" hidden>
+                    <dt>Termin</dt>
+                    <dd id="booking-summary-slot-value"></dd>
+                </div>
                 <div>
                     <dt>Lekcja 60 min</dt>
                     <dd><?= $tutor->price ?> zł</dd>

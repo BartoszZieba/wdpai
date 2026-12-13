@@ -36,6 +36,7 @@ $hasErrors = $errors !== [];
                 class="auth-form"
                 action="/login"
                 method="post"
+                data-validate="login"
                 novalidate
                 <?= $hasErrors ? 'aria-describedby="login-errors"' : '' ?>
             >
