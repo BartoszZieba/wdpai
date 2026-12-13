@@ -2,6 +2,9 @@
 $headerVariant = $headerVariant ?? 'public';
 $isPublicHeader = $headerVariant === 'public';
 $navVariant = $headerVariant === 'app' ? 'app' : ($headerVariant === 'minimal' ? 'minimal' : 'public');
+$currentUser = $currentUser ?? null;
+$isLoggedIn = is_array($currentUser);
+$csrfToken = $csrfToken ?? '';
 ?>
 <header class="site-header<?= $headerVariant === 'minimal' ? ' site-header--minimal' : '' ?><?= $headerVariant === 'app' ? ' site-header--app' : '' ?>">
     <a class="site-logo" href="/">MaturaKorki</a>
@@ -18,11 +21,18 @@ $navVariant = $headerVariant === 'app' ? 'app' : ($headerVariant === 'minimal' ?
     <?php require __DIR__ . '/nav.html.php'; ?>
 
     <div class="site-header__actions">
-        <?php if ($isPublicHeader): ?>
+        <?php if ($isLoggedIn): ?>
+            <a class="site-header__user" href="/dashboard" aria-label="Konto: <?= $this->e((string) $currentUser['name']) ?>">
+                <span class="avatar" aria-hidden="true"><?= $this->e((string) $currentUser['initials']) ?></span>
+                <span class="site-header__user-name"><?= $this->e((string) $currentUser['name']) ?></span>
+            </a>
+            <form class="site-header__logout" action="/logout" method="post">
+                <input type="hidden" name="csrf_token" value="<?= $this->e($csrfToken) ?>">
+                <button class="link-button" type="submit">Wyloguj</button>
+            </form>
+        <?php elseif ($isPublicHeader): ?>
             <a href="/login">Zaloguj się</a>
             <a class="button button--primary" href="/tutors">Znajdź korepetytora</a>
-        <?php elseif ($headerVariant === 'app'): ?>
-            <p class="avatar" aria-label="Konto Zosi">Z</p>
         <?php endif; ?>
 
         <?php require __DIR__ . '/theme-toggle.html.php'; ?>

@@ -24,7 +24,7 @@ $roleDescriptions = [
 
             <?php if ($notice !== null): ?>
                 <div class="auth-notice" role="status">
-                    <strong>Formularz wysłany.</strong>
+                    <strong>Gotowe.</strong>
                     <?= $this->e($notice) ?>
                 </div>
             <?php endif; ?>
@@ -44,6 +44,7 @@ $roleDescriptions = [
                 class="auth-form"
                 action="/register"
                 method="post"
+                data-validate="register"
                 novalidate
                 <?= $hasErrors ? 'aria-describedby="register-errors"' : '' ?>
             >
@@ -173,7 +174,7 @@ $roleDescriptions = [
             </p>
 
             <p class="auth-stage-note">
-                Etap przed bazą danych: formularz jest gotowy, a konta podłączymy do PostgreSQL w Lab 7/9.
+                Po utworzeniu konta zaloguj się swoim adresem e-mail i hasłem. Hasło jest zapisywane wyłącznie jako hash.
             </p>
         </section>
 

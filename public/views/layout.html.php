@@ -16,6 +16,7 @@ $footerVariant = $footerVariant ?? 'public';
     <link rel="stylesheet" href="/css/style.css">
     <script src="/js/themes.js" defer></script>
     <script src="/js/nav.js" defer></script>
+    <script src="/js/forms.js" defer></script>
     <title><?= $this->e($pageTitle ?? 'MaturaKorki') ?></title>
 </head>
 <body id="top">

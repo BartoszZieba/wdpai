@@ -11,6 +11,7 @@ final class Booking
 {
     public function __construct(
         public readonly string $id,
+        public readonly ?int $userId,
         public readonly int $tutorId,
         public readonly string $tutorName,
         public readonly string $topic,
@@ -92,6 +93,7 @@ final class Booking
     {
         return [
             'id' => $this->id,
+            'user_id' => $this->userId,
             'tutor_id' => $this->tutorId,
             'tutor_name' => $this->tutorName,
             'topic' => $this->topic,

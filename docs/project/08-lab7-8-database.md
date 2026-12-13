@@ -4,6 +4,8 @@ Data: 2026-11-27
 Zakres: Lab 7 (PostgreSQL, SQL, PDO) i Lab 8 (modele, repozytoria, CRUD, mapowanie wierszy na obiekty).  
 Branch: `feature/lab7-8-database` (na `feature/auth-ui`; auth UI jest już zmergowane w `main` przez PR #10/#11, więc PR Lab 7/8 pokazuje tylko zmiany bazy).
 
+> **Aktualizacja:** pełne konta, sesja i `bookings.user_id` są w Lab 9 — [`10-lab9-auth.md`](10-lab9-auth.md). Ten dokument opisuje stan Lab 7/8 bez tabeli `users`.
+
 ## 1. Co zostało zrobione
 
 - PostgreSQL 16 w Dockerze, schemat i dane demo w `database/`.
@@ -173,11 +175,11 @@ Dzięki `FOR UPDATE` dwa równoległe żądania nie zajmą tego samego terminu. 
 | `/dashboard` | 200, rezerwacje z DB |
 | `INSERT` z niepoprawnym statusem | błąd `CHECK` PostgreSQL |
 | CRUD `TutorRepository` | `save → find → update → delete` działa |
-| `GET /login`, `/register` | 200 (UI bez zmian) |
+| `GET /login`, `/register` | 200 (UI; pełne auth w Lab 9) |
 
 ## 9. Ograniczenia etapu
 
-- Brak tabeli `users` i prawdziwego logowania — to Lab 9.
+- Brak tabeli `users` i prawdziwego logowania na tym etapie — dodane w Lab 9 (`10-lab9-auth.md`).
 - Brak panelu do zarządzania korepetytorami i rezerwacjami; CRUD jest w repozytorium, nie w UI.
 - `TutorRepository::save/update` nie zapisuje relacji `topics/slots/reviews`; relacje są zarządzane osobno (świadome uproszczenie Lab 8).
 - Brak testów jednostkowych; testy są wykonane ręcznie i przez HTTP.

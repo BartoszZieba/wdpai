@@ -11,6 +11,7 @@ use App\Controller\TutorController;
 use App\Database;
 use App\Repository\BookingRepository;
 use App\Repository\TutorRepository;
+use App\Repository\UserRepository;
 use App\Routing;
 use App\Support\Session;
 
@@ -22,6 +23,7 @@ try {
     $pdo = (new Database())->connect();
     $tutorRepository = new TutorRepository($pdo);
     $bookingRepository = new BookingRepository($pdo);
+    $userRepository = new UserRepository($pdo);
 
     /**
      * Punkt składania zależności: kontrolery dostają repozytoria,
@@ -30,13 +32,14 @@ try {
     $controllerFactory = static function (string $class) use (
         $tutorRepository,
         $bookingRepository,
+        $userRepository,
     ): AppController {
         return match ($class) {
             DefaultController::class => new DefaultController($tutorRepository),
             TutorController::class => new TutorController($tutorRepository),
             BookingController::class => new BookingController($tutorRepository, $bookingRepository),
             DashboardController::class => new DashboardController($bookingRepository),
-            SecurityController::class => new SecurityController(),
+            SecurityController::class => new SecurityController($userRepository),
             default => throw new \RuntimeException('Nieznany kontroler: ' . $class),
         };
     };
@@ -52,11 +55,12 @@ try {
     $routing->post('/booking', BookingController::class, 'store');
     $routing->get('/dashboard', DashboardController::class, 'index');
 
-    // Formularze kont — logika kont po podłączeniu bazy (Lab 9).
+    // Konta: logowanie, rejestracja i bezpieczne wylogowanie (Lab 9).
     $routing->get('/login', SecurityController::class, 'login');
     $routing->post('/login', SecurityController::class, 'loginSubmit');
     $routing->get('/register', SecurityController::class, 'register');
     $routing->post('/register', SecurityController::class, 'registerSubmit');
+    $routing->post('/logout', SecurityController::class, 'logout');
 
     $routeFound = $routing->dispatch(
         $_SERVER['REQUEST_METHOD'],
