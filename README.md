@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu **Projektowanie Aplikacji Internetowych (WDPAI
 
 Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematyki. Pozwala filtrować profile po poziomie i dziale, sprawdzić opinie, zarezerwować termin i zarządzać lekcjami w panelu ucznia.
 
-> Etap Lab 9: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie. Formularz rezerwacji zapisuje dane w bazie w transakcji i blokuje wybrany termin.
+> Etap Lab 10: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie. Formularze mają walidację po stronie klienta, a rezerwacja zapisuje dane w bazie w transakcji i blokuje wybrany termin.
 
 ## Funkcje
 
@@ -17,6 +17,7 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | Potwierdzenie | Numer zgłoszenia i status „Oczekuje na akceptację” (`/booking/success`) |
 | Panel ucznia | Najbliższe lekcje, historia i opinie z bazy (`/dashboard`) |
 | Konta | Rejestracja, logowanie i wylogowanie; hasła jako `password_hash`, sesja, CSRF i ochrona stron |
+| Walidacja JS | Komunikaty przy polach, podsumowanie błędów, licznik notatki i podgląd terminu (`public/js/forms.js`) |
 | Motyw | Przełącznik light/dark w nagłówku, zapamiętywany w `localStorage` |
 | Nawigacja mobilna | Hamburger, panel pełnoekranowy, obsługa `Escape` i fokusu |
 | Druk | Osobny widok `@media print` bez nawigacji i formularzy |
@@ -119,6 +120,7 @@ Szczegóły: `docs/project/10-lab9-auth.md`. Historyczny opis samych formularzy:
 │   ├── css/tokens.css     # zmienne: kolory, typografia, odstępy, promienie
 │   ├── css/style.css      # komponenty, widoki, RWD, druk, motyw ciemny
 │   ├── js/themes.js       # przełącznik light/dark + localStorage
+│   ├── js/forms.js        # walidacja formularzy, licznik, wybrany termin
 │   ├── js/nav.js          # mobilne menu (hamburger, Escape, fokus)
 │   ├── favicon.svg
 │   ├── index.php
@@ -169,7 +171,7 @@ Wszystkie sekrety i parametry środowiska trzymamy w `.env` (ignorowanym przez G
 
 ## API i testy
 
-Brak endpointów JSON i testów automatycznych — planowane w kolejnych laboratoriach. Widoki są renderowane serwerowo w PHP, stylowanie znajduje się w `public/css/tokens.css` i `public/css/style.css`, motyw obsługuje `public/js/themes.js`, a mobilne menu `public/js/nav.js`. Testy Lab 7/8: `docs/project/08-lab7-8-database.md`.
+Brak endpointów JSON i testów automatycznych — planowane w kolejnych laboratoriach. Widoki są renderowane serwerowo w PHP, stylowanie znajduje się w `public/css/tokens.css` i `public/css/style.css`, motyw obsługuje `public/js/themes.js`, menu `public/js/nav.js`, a walidację formularzy `public/js/forms.js`. Testy Lab 7/8: `docs/project/08-lab7-8-database.md`; Lab 10: `docs/project/11-lab10-javascript.md`.
 
 ## Motyw light/dark
 

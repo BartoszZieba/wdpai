@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-11: **Lab 1–9 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`; PR-y przed merge’em), Lab 10–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 10–15.
+Stan na 2026-12-13: **Lab 1–10 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`, Lab 10 na branchu `feature/lab10-javascript`; PR-y przed merge’em), Lab 11–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 11–15.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -66,7 +66,7 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 11 | Złożoność bazy | ✅ | 6 tabel, FK, CHECK, indeksy, trigger |
 | 12 | Eksport `.sql` | ✅ | `database/001_schema.sql` + `002_seed.sql` |
 | 13 | PHP | ✅ | typy, `strict_types`, brak warningów |
-| 14 | JavaScript | 🟡 | `themes.js`: DOM, eventy, `localStorage`; brak Fetch i walidacji formularzy |
+| 14 | JavaScript | ✅ | `forms.js`: DOM, zdarzenia, walidacja; `themes.js`/`nav.js`; Fetch w Lab 11 |
 | 15 | Fetch API | ❌ | brak |
 | 16 | Design | 🟡 | CSS gotowy na `feature/lab3-css`; czeka na merge |
 | 17 | Responsywność | 🟡 | 360/390/768/1280 bez poziomego scrolla; czeka na merge |
@@ -315,7 +315,7 @@ Kryteria: 8, 14, 15, 22, 23, 25, 26.
 - [ ] Panel korepetytora: akceptuj/odrzuć/zakończ, sloty.
 - [ ] Panel admina: profile/opinie/działy.
 - [ ] `public/js/filters.js` — Fetch `/api/tutors`.
-- [ ] `public/js/booking.js` — sloty i walidacja.
+- [x] `public/js/forms.js` — walidacja logowania, rejestracji i rezerwacji, licznik, wybrany termin (Lab 10).
 - [x] `public/js/themes.js` — dark/light (wdrożone wcześniej, przed P4).
 
 ### P5 — Lab 5/12: theme, WCAG, security
