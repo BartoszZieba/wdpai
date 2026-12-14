@@ -1,0 +1,336 @@
+(() => {
+    const panel = document.querySelector('[data-users-panel]');
+
+    if (!(panel instanceof HTMLElement)) {
+        return;
+    }
+
+    const endpoint = panel.dataset.endpoint || '/api/users';
+    const csrfToken = panel.dataset.csrfToken || '';
+    const list = panel.querySelector('[data-users-list]');
+    const status = panel.querySelector('[data-users-status]');
+    const refreshButton = panel.querySelector('[data-users-refresh]');
+
+    if (!(list instanceof HTMLElement) || !(status instanceof HTMLElement)) {
+        return;
+    }
+
+    const roleLabels = {
+        student: 'Uczeń',
+        tutor: 'Korepetytor',
+        admin: 'Administrator',
+    };
+
+    function icon(name) {
+        const paths = {
+            lock: ['M7 11V8a5 5 0 0 1 10 0v3', 'M6 11h12v9H6z'],
+            'lock-open': ['M7 11V8a5 5 0 0 1 9.5-2', 'M6 11h12v9H6z'],
+            trash: ['M4 7h16', 'M9 7V5h6v2', 'M7 7l1 13h8l1-13', 'M10 11v6M14 11v6'],
+        };
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.classList.add('user-action__icon');
+
+        (paths[name] || []).forEach((d) => {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', d);
+            svg.append(path);
+        });
+
+        return svg;
+    }
+
+    function setStatus(message, tone = 'info') {
+        status.textContent = message;
+        status.dataset.tone = tone;
+    }
+
+    function usersLabel(count) {
+        if (count === 1) {
+            return '1 konto';
+        }
+
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+            return `${count} konta`;
+        }
+
+        return `${count} kont`;
+    }
+
+    function setBusy(row, busy) {
+        row.dataset.busy = busy ? 'true' : 'false';
+        row.querySelectorAll('button').forEach((button) => {
+            button.disabled = busy;
+        });
+    }
+
+    function setButtonContent(button, iconName, label) {
+        const labelElement = document.createElement('span');
+        labelElement.textContent = label;
+        button.replaceChildren(icon(iconName), labelElement);
+    }
+
+    function createRow(user) {
+        const row = document.createElement('article');
+        row.className = 'user-row';
+        row.dataset.userRow = '';
+        row.dataset.userId = String(user.id);
+        row.dataset.blocked = String(user.isBlocked);
+        row.dataset.userRole = user.role;
+
+        const main = document.createElement('div');
+        main.className = 'user-row__main';
+
+        const name = document.createElement('h3');
+        name.className = 'user-row__name';
+        name.textContent = user.name;
+
+        const email = document.createElement('p');
+        email.className = 'user-row__email';
+        email.textContent = user.email;
+
+        const meta = document.createElement('div');
+        meta.className = 'user-row__meta';
+
+        const role = document.createElement('span');
+        role.className = 'user-badge';
+        role.textContent = roleLabels[user.role] || user.role;
+
+        const accountStatus = document.createElement('span');
+        accountStatus.dataset.userStatus = '';
+        accountStatus.className = `status ${user.isBlocked ? 'status--blocked' : 'status--accepted'}`;
+        accountStatus.textContent = user.isBlocked ? 'Zablokowane' : 'Aktywne';
+
+        meta.append(role, accountStatus);
+        main.append(name, email, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'user-row__actions';
+
+        const toggleButton = document.createElement('button');
+        toggleButton.type = 'button';
+        toggleButton.className = 'button button--ghost user-action';
+        toggleButton.dataset.action = 'toggle-block';
+        toggleButton.setAttribute(
+            'aria-label',
+            user.isBlocked ? `Odblokuj konto ${user.name}` : `Zablokuj konto ${user.name}`,
+        );
+        setButtonContent(toggleButton, user.isBlocked ? 'lock-open' : 'lock', user.isBlocked ? 'Odblokuj' : 'Zablokuj');
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'button button--ghost user-action user-action--danger';
+        deleteButton.dataset.action = 'delete';
+        deleteButton.setAttribute('aria-label', `Usuń konto ${user.name}`);
+        setButtonContent(deleteButton, 'trash', 'Usuń');
+
+        actions.append(toggleButton, deleteButton);
+        row.append(main, actions);
+
+        return row;
+    }
+
+    function updateRow(row, user) {
+        row.dataset.blocked = String(user.isBlocked);
+
+        const accountStatus = row.querySelector('[data-user-status]');
+        if (accountStatus instanceof HTMLElement) {
+            accountStatus.className = `status ${user.isBlocked ? 'status--blocked' : 'status--accepted'}`;
+            accountStatus.textContent = user.isBlocked ? 'Zablokowane' : 'Aktywne';
+        }
+
+        const toggleButton = row.querySelector('[data-action="toggle-block"]');
+        if (toggleButton instanceof HTMLButtonElement) {
+            toggleButton.setAttribute(
+                'aria-label',
+                user.isBlocked ? `Odblokuj konto ${user.name}` : `Zablokuj konto ${user.name}`,
+            );
+            setButtonContent(
+                toggleButton,
+                user.isBlocked ? 'lock-open' : 'lock',
+                user.isBlocked ? 'Odblokuj' : 'Zablokuj',
+            );
+        }
+    }
+
+    function renderEmpty(message, isError = false) {
+        const empty = document.createElement('p');
+        empty.className = `admin-users__empty${isError ? ' admin-users__empty--error' : ''}`;
+        empty.textContent = message;
+        list.replaceChildren(empty);
+    }
+
+    function renderUsers(users) {
+        if (users.length === 0) {
+            renderEmpty('Brak kont do wyświetlenia.');
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        users.forEach((user) => fragment.append(createRow(user)));
+        list.replaceChildren(fragment);
+    }
+
+    async function apiRequest(url, options = {}) {
+        const headers = new Headers(options.headers || {});
+        headers.set('Accept', 'application/json');
+
+        const response = await fetch(url, { ...options, headers });
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        let payload = null;
+        const contentType = response.headers.get('content-type') || '';
+
+        if (contentType.includes('application/json')) {
+            try {
+                payload = await response.json();
+            } catch {
+                payload = null;
+            }
+        }
+
+        if (!response.ok) {
+            const message = payload && typeof payload.error === 'string'
+                ? payload.error
+                : `Serwer zwrócił błąd (${response.status}).`;
+            throw new Error(message);
+        }
+
+        return payload;
+    }
+
+    function errorMessage(error) {
+        if (error instanceof TypeError) {
+            return 'Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.';
+        }
+
+        return error instanceof Error ? error.message : 'Wystąpił nieoczekiwany błąd.';
+    }
+
+    async function loadUsers() {
+        setStatus('Ładowanie użytkowników…');
+        list.setAttribute('aria-busy', 'true');
+        if (refreshButton instanceof HTMLButtonElement) {
+            refreshButton.disabled = true;
+        }
+
+        try {
+            const payload = await apiRequest(endpoint);
+            const users = Array.isArray(payload?.data) ? payload.data : [];
+            renderUsers(users);
+            setStatus(`Wczytano ${usersLabel(users.length)}.`, 'success');
+        } catch (error) {
+            const message = errorMessage(error);
+            if (list.children.length === 0) {
+                renderEmpty(message, true);
+            }
+            setStatus(message, 'error');
+        } finally {
+            list.removeAttribute('aria-busy');
+            if (refreshButton instanceof HTMLButtonElement) {
+                refreshButton.disabled = false;
+            }
+        }
+    }
+
+    async function toggleBlock(row, button) {
+        const userId = row.dataset.userId;
+        const name = row.querySelector('.user-row__name')?.textContent || 'użytkownika';
+        const isBlocked = row.dataset.blocked === 'true';
+        const nextValue = !isBlocked;
+
+        setBusy(row, true);
+        setStatus(nextValue ? `Blokowanie konta ${name}…` : `Odblokowywanie konta ${name}…`);
+
+        try {
+            const payload = await apiRequest(`${endpoint}/${encodeURIComponent(userId)}/block`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken,
+                },
+                body: JSON.stringify({ isBlocked: nextValue }),
+            });
+            const blocked = Boolean(payload?.data?.isBlocked);
+            updateRow(row, { name, isBlocked: blocked });
+            setStatus(
+                blocked ? `Konto ${name} zostało zablokowane.` : `Konto ${name} zostało odblokowane.`,
+                'success',
+            );
+        } catch (error) {
+            setStatus(errorMessage(error), 'error');
+        } finally {
+            setBusy(row, false);
+            button.focus();
+        }
+    }
+
+    async function deleteUser(row, button) {
+        const userId = row.dataset.userId;
+        const name = row.querySelector('.user-row__name')?.textContent || 'tego użytkownika';
+
+        if (!window.confirm(`Czy na pewno usunąć konto ${name}? Tej operacji nie można cofnąć.`)) {
+            return;
+        }
+
+        setBusy(row, true);
+        setStatus(`Usuwanie konta ${name}…`);
+
+        try {
+            await apiRequest(`${endpoint}/${encodeURIComponent(userId)}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-Token': csrfToken },
+            });
+            row.remove();
+            const remaining = list.querySelectorAll('[data-user-row]').length;
+            if (remaining === 0) {
+                renderEmpty('Brak kont do wyświetlenia.');
+            }
+            setStatus(`Konto ${name} zostało usunięte.`, 'success');
+        } catch (error) {
+            setStatus(errorMessage(error), 'error');
+            setBusy(row, false);
+            button.focus();
+        }
+    }
+
+    list.addEventListener('click', (event) => {
+        const button = event.target instanceof Element
+            ? event.target.closest('button[data-action]')
+            : null;
+
+        if (!(button instanceof HTMLButtonElement)) {
+            return;
+        }
+
+        const row = button.closest('[data-user-row]');
+        if (!(row instanceof HTMLElement) || row.dataset.busy === 'true') {
+            return;
+        }
+
+        if (button.dataset.action === 'toggle-block') {
+            toggleBlock(row, button);
+        } else if (button.dataset.action === 'delete') {
+            deleteUser(row, button);
+        }
+    });
+
+    if (refreshButton instanceof HTMLButtonElement) {
+        refreshButton.addEventListener('click', loadUsers);
+    }
+
+    loadUsers();
+})();

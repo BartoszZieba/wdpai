@@ -73,6 +73,11 @@ final class Auth
         return self::user()['id'] ?? null;
     }
 
+    public static function isAdmin(): bool
+    {
+        return (self::user()['role'] ?? null) === 'admin';
+    }
+
     public static function rememberIntended(string $url): void
     {
         if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {

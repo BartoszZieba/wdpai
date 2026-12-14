@@ -26,7 +26,7 @@ final class SecurityController extends AppController
     public function login(): void
     {
         if (Auth::check()) {
-            $this->redirect('/dashboard');
+            $this->redirect(Auth::isAdmin() ? '/admin/users' : '/dashboard');
         }
 
         $errors = Session::pull('errors', []);
@@ -77,14 +77,26 @@ final class SecurityController extends AppController
             return;
         }
 
+        if ($user->isBlocked) {
+            http_response_code(422);
+            $this->renderLogin(
+                ['login' => 'Konto jest zablokowane.'],
+                $data['email'],
+            );
+
+            return;
+        }
+
         Auth::login($user);
-        $this->redirect(Auth::pullIntended() ?? '/dashboard');
+        $this->redirect(
+            Auth::pullIntended() ?? ($user->isAdmin() ? '/admin/users' : '/dashboard'),
+        );
     }
 
     public function register(): void
     {
         if (Auth::check()) {
-            $this->redirect('/dashboard');
+            $this->redirect(Auth::isAdmin() ? '/admin/users' : '/dashboard');
         }
 
         $errors = Session::pull('errors', []);

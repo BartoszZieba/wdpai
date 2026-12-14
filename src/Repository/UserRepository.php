@@ -24,7 +24,7 @@ final class UserRepository
     public function findByEmail(string $email): ?User
     {
         $statement = $this->connection->prepare(
-            'SELECT id, name, email, role, password_hash
+            'SELECT id, name, email, role, password_hash, is_blocked
              FROM users
              WHERE LOWER(email) = LOWER(:email)
              LIMIT 1',
@@ -38,7 +38,7 @@ final class UserRepository
     public function find(int $id): ?User
     {
         $statement = $this->connection->prepare(
-            'SELECT id, name, email, role, password_hash
+            'SELECT id, name, email, role, password_hash, is_blocked
              FROM users
              WHERE id = :id
              LIMIT 1',
@@ -55,6 +55,60 @@ final class UserRepository
     }
 
     /**
+     * Lista kont dla panelu administratora — bez hashy i bez pól wewnętrznych.
+     *
+     * @return list<array{id: int, name: string, email: string, role: string, isBlocked: bool}>
+     */
+    public function findAllForAdmin(): array
+    {
+        $statement = $this->connection->query(
+            'SELECT id, name, email, role, is_blocked
+             FROM users
+             ORDER BY id ASC',
+        );
+
+        $users = [];
+
+        foreach ($statement->fetchAll() as $row) {
+            $users[] = [
+                'id' => (int) $row['id'],
+                'name' => (string) $row['name'],
+                'email' => (string) $row['email'],
+                'role' => (string) $row['role'],
+                'isBlocked' => (bool) $row['is_blocked'],
+            ];
+        }
+
+        return $users;
+    }
+
+    public function setBlocked(int $id, bool $isBlocked): bool
+    {
+        $statement = $this->connection->prepare(
+            'UPDATE users
+             SET is_blocked = :is_blocked
+             WHERE id = :id',
+        );
+        $statement->bindValue(':is_blocked', $isBlocked, PDO::PARAM_BOOL);
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function delete(int $id): bool
+    {
+        $statement = $this->connection->prepare(
+            'DELETE FROM users
+             WHERE id = :id',
+        );
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->rowCount() === 1;
+    }
+
+    /**
      * @throws EmailAlreadyExistsException
      */
     public function create(
@@ -66,7 +120,7 @@ final class UserRepository
         $statement = $this->connection->prepare(
             'INSERT INTO users (name, email, password_hash, role)
              VALUES (:name, :email, :password_hash, :role)
-             RETURNING id, name, email, role, password_hash',
+             RETURNING id, name, email, role, password_hash, is_blocked',
         );
 
         try {
@@ -108,6 +162,7 @@ final class UserRepository
             email: (string) $row['email'],
             role: (string) $row['role'],
             passwordHash: (string) $row['password_hash'],
+            isBlocked: (bool) ($row['is_blocked'] ?? false),
         );
     }
 }

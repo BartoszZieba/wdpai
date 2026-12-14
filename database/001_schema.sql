@@ -1,4 +1,4 @@
--- MaturaKorki — schemat bazy danych (Lab 7/8 + Lab 9)
+-- MaturaKorki — schemat bazy danych (Lab 7/8 + Lab 9 + Lab 11)
 -- Uruchamiany automatycznie przez PostgreSQL w kontenerze przy pierwszym starcie.
 
 CREATE TABLE users (
@@ -8,6 +8,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     role          VARCHAR(20) NOT NULL DEFAULT 'student'
                   CHECK (role IN ('student', 'tutor', 'admin')),
+    is_blocked    BOOLEAN NOT NULL DEFAULT FALSE,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

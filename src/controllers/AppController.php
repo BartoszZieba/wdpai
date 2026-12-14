@@ -51,6 +51,28 @@ abstract class AppController
     }
 
     /**
+     * Odpowiedź JSON dla endpointów API.
+     *
+     * @param array<string, mixed> $payload
+     */
+    protected function json(array $payload, int $status = 200): never
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(
+            $payload,
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE,
+        );
+        exit;
+    }
+
+    protected function noContent(): never
+    {
+        http_response_code(204);
+        exit;
+    }
+
+    /**
      * Chroni akcję po stronie serwera. Samo ukrycie linku nie jest autoryzacją.
      */
     protected function requireLogin(?string $intendedUrl = null): void

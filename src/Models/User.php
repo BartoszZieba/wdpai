@@ -18,6 +18,7 @@ final readonly class User
         public string $email,
         public string $role,
         public string $passwordHash,
+        public bool $isBlocked = false,
     ) {
     }
 
@@ -41,6 +42,11 @@ final readonly class User
             : strtoupper($initials);
 
         return $initials !== '' ? $initials : '?';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
     }
 
     public function roleLabel(): string
