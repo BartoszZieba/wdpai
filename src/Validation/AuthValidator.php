@@ -44,12 +44,19 @@ final class AuthValidator
      */
     public function normalizeRegister(array $input): array
     {
+        $role = $this->text($input['role'] ?? 'student');
+
+        // Rola spoza whitelisty (np. podrobione role=admin) jest ignorowana.
+        if (!in_array($role, ['student', 'tutor'], true)) {
+            $role = 'student';
+        }
+
         return [
             'name' => $this->text($input['name'] ?? ''),
             'email' => $this->text($input['email'] ?? ''),
             'password' => $this->rawText($input['password'] ?? ''),
             'password_confirm' => $this->rawText($input['password_confirm'] ?? ''),
-            'role' => $this->text($input['role'] ?? 'student'),
+            'role' => $role,
             'consent' => ($input['consent'] ?? '') === '1',
         ];
     }
@@ -85,10 +92,6 @@ final class AuthValidator
             $errors['password_confirm'] = 'Powtórz hasło.';
         } elseif ($data['password'] !== $data['password_confirm']) {
             $errors['password_confirm'] = 'Hasła nie są takie same.';
-        }
-
-        if (!in_array($data['role'], ['student', 'tutor'], true)) {
-            $errors['role'] = 'Wybierz typ konta.';
         }
 
         if (!$data['consent']) {

@@ -5,6 +5,8 @@ $navVariant = $headerVariant === 'app' ? 'app' : ($headerVariant === 'minimal' ?
 $currentUser = $currentUser ?? null;
 $isLoggedIn = is_array($currentUser);
 $csrfToken = $csrfToken ?? '';
+$isAdmin = $isLoggedIn && ($currentUser['role'] ?? '') === 'admin';
+$accountUrl = $isAdmin ? '/admin/users' : '/dashboard';
 ?>
 <header class="site-header<?= $headerVariant === 'minimal' ? ' site-header--minimal' : '' ?><?= $headerVariant === 'app' ? ' site-header--app' : '' ?>">
     <a class="site-logo" href="/">MaturaKorki</a>
@@ -22,7 +24,7 @@ $csrfToken = $csrfToken ?? '';
 
     <div class="site-header__actions">
         <?php if ($isLoggedIn): ?>
-            <a class="site-header__user" href="/dashboard" aria-label="Konto: <?= $this->e((string) $currentUser['name']) ?>">
+            <a class="site-header__user" href="<?= $accountUrl ?>" aria-label="Konto: <?= $this->e((string) $currentUser['name']) ?>">
                 <span class="avatar" aria-hidden="true"><?= $this->e((string) $currentUser['initials']) ?></span>
                 <span class="site-header__user-name"><?= $this->e((string) $currentUser['name']) ?></span>
             </a>

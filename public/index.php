@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Controller\AdminController;
 use App\Controller\AppController;
 use App\Controller\BookingController;
 use App\Controller\DashboardController;
 use App\Controller\DefaultController;
 use App\Controller\SecurityController;
 use App\Controller\TutorController;
+use App\Controller\UserApiController;
 use App\Database;
 use App\Repository\BookingRepository;
 use App\Repository\TutorRepository;
@@ -40,6 +42,8 @@ try {
             BookingController::class => new BookingController($tutorRepository, $bookingRepository),
             DashboardController::class => new DashboardController($bookingRepository),
             SecurityController::class => new SecurityController($userRepository),
+            AdminController::class => new AdminController(),
+            UserApiController::class => new UserApiController($userRepository),
             default => throw new \RuntimeException('Nieznany kontroler: ' . $class),
         };
     };
@@ -61,6 +65,12 @@ try {
     $routing->get('/register', SecurityController::class, 'register');
     $routing->post('/register', SecurityController::class, 'registerSubmit');
     $routing->post('/logout', SecurityController::class, 'logout');
+
+    // Panel administratora i chronione API użytkowników (Lab 11).
+    $routing->get('/admin/users', AdminController::class, 'users');
+    $routing->get('/api/users', UserApiController::class, 'index');
+    $routing->patch('/api/users/{id}/block', UserApiController::class, 'block');
+    $routing->delete('/api/users/{id}', UserApiController::class, 'delete');
 
     $routeFound = $routing->dispatch(
         $_SERVER['REQUEST_METHOD'],

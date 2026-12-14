@@ -1,6 +1,8 @@
 <?php
 $headerVariant = $headerVariant ?? 'public';
 $footerVariant = $footerVariant ?? 'public';
+$stylesheets = is_array($stylesheets ?? null) ? $stylesheets : [];
+$scripts = is_array($scripts ?? null) ? $scripts : [];
 ?>
 <!doctype html>
 <html lang="pl">
@@ -14,9 +16,15 @@ $footerVariant = $footerVariant ?? 'public';
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/style.css">
+    <?php foreach ($stylesheets as $stylesheet): ?>
+        <link rel="stylesheet" href="<?= $this->e((string) $stylesheet) ?>">
+    <?php endforeach; ?>
     <script src="/js/themes.js" defer></script>
     <script src="/js/nav.js" defer></script>
     <script src="/js/forms.js" defer></script>
+    <?php foreach ($scripts as $script): ?>
+        <script src="<?= $this->e((string) $script) ?>" defer></script>
+    <?php endforeach; ?>
     <title><?= $this->e($pageTitle ?? 'MaturaKorki') ?></title>
 </head>
 <body id="top">
