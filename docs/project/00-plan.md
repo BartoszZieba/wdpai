@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-13: **Lab 1–10 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`, Lab 10 na branchu `feature/lab10-javascript`; PR-y przed merge’em), Lab 11–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 11–15.
+Stan na 2026-12-14: **Lab 1–11 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`, Lab 10 na branchu `feature/lab10-javascript`, Lab 11 na branchu `feature/lab11-fetch`; PR-y przed merge’em), Lab 12–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 12–15.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -28,7 +28,7 @@ Stan na 2026-12-13: **Lab 1–10 gotowe** (Lab 7/8 na branchu `feature/lab7-8-da
 | 8 | OOP, modele, repozytoria, CRUD, mapowanie | 5, 10, 26, 28, 29 | kluczowy lab dla warunku koniecznego |
 | 9 | Auth, sesja, role, uprawnienia, logout | 20, 21, 22, 23, 24 | pełny przepływ konta; autoryzacja rolami w panelach do Lab 10+ |
 | 10 | JavaScript: DOM, zdarzenia, walidacja | 14 | trzeba podzielić kod na moduły |
-| 11 | Fetch API / AJAX | 15 | brak materiałów w API — zrobić z opisu |
+| 11 | Fetch API / AJAX | 15 | panel admina + `/api/users`, `PATCH /block`, `DELETE` |
 | 12 | Security Bingo, CSRF, XSS, SQLi, sesje | 27 | obowiązkowa tabela dowodów w README |
 | 13 | Upload, Mailpit, CRON, streaming, mapy, `.env` | 32, 33, 34, 35 | treść Lab 13 = tylko Mailpit; CRON i upload dołożymy |
 | 14 | Testy, WCAG, tłumaczenia, dokumentacja, eksport DB, deploy | 1, 12, 19, 30, 31, 36 | treść Lab 14 = tylko deploy; resztę dołożymy |
@@ -66,16 +66,16 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 11 | Złożoność bazy | ✅ | 6 tabel, FK, CHECK, indeksy, trigger |
 | 12 | Eksport `.sql` | ✅ | `database/001_schema.sql` + `002_seed.sql` |
 | 13 | PHP | ✅ | typy, `strict_types`, brak warningów |
-| 14 | JavaScript | ✅ | `forms.js`: DOM, zdarzenia, walidacja; `themes.js`/`nav.js`; Fetch w Lab 11 |
-| 15 | Fetch API | ❌ | brak |
+| 14 | JavaScript | ✅ | `forms.js`: DOM, zdarzenia, walidacja; `themes.js`/`nav.js`/`users.js` |
+| 15 | Fetch API | ✅ | `public/js/users.js` + chronione endpointy `/api/users` (Lab 11) |
 | 16 | Design | 🟡 | CSS gotowy na `feature/lab3-css`; czeka na merge |
 | 17 | Responsywność | 🟡 | 360/390/768/1280 bez poziomego scrolla; czeka na merge |
 | 18 | Dark/light | 🟡 | przełącznik + system + `localStorage`; do potwierdzenia w audycie WCAG |
 | 19 | WCAG | ❌ | brak raportu |
 | 20 | Logowanie | ✅ | e-mail + hasło, `password_verify`, generyczny błąd |
 | 21 | Sesja | ✅ | `session_regenerate_id(true)`, HttpOnly/SameSite, dane tylko po stronie serwera |
-| 22 | Uprawnienia | 🟡 | chronione `/dashboard`, `/booking`, `/booking/success`; pełne role w panelach do Lab 10+ |
-| 23 | Role | 🟡 | `student/tutor/admin` w bazie i UI; brak paneli rolnych |
+| 22 | Uprawnienia | 🟡 | chronione `/dashboard`, `/booking`, `/booking/success`, `/admin/users` i `/api/users`; brak paneli korepetytora |
+| 23 | Role | 🟡 | `student/tutor/admin` w bazie i UI; panel admina gotowy, brak paneli korepetytora |
 | 24 | Wylogowanie | ✅ | `POST /logout` + CSRF, czyszczenie sesji i cookie |
 | 25 | Widok/trigger/funkcja/transakcja | ❌ | brak |
 | 26 | JOIN + FK | ✅ | JOIN w `BookingRepository`, FK w schemacie |
@@ -193,6 +193,10 @@ Zasady:
 | GET/POST | `/admin/topics` | działy maturalne |
 
 ### API / Fetch
+
+Zaimplementowane w Lab 11: `GET /api/users`, `PATCH /api/users/{id}/block`, `DELETE /api/users/{id}` oraz panel `GET /admin/users` (szczegóły: `12-lab11-fetch.md`).
+
+Planowane:
 
 | Metoda | Ścieżka | Akcja |
 |---|---|---|

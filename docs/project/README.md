@@ -14,6 +14,7 @@
 | `09-porownanie-z-projektem-prowadzacego.md` | porównanie z projektem prowadzącego: różnice, plusy/minusy, uzasadnienia decyzji |
 | `10-lab9-auth.md` | Lab 9: rejestracja, logowanie, sesja, CSRF, ochrona stron, wylogowanie |
 | `11-lab10-javascript.md` | Lab 10: DOM, zdarzenia, walidacja formularzy, licznik, podgląd terminu |
+| `12-lab11-fetch.md` | Lab 11: Fetch API, endpointy JSON, panel administratora, blokowanie/usuwanie kont, CSRF |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
@@ -31,4 +32,5 @@
 - Lab 7/8 (PostgreSQL, PDO, encje, repozytoria, CRUD): gotowe na branchu `feature/lab7-8-database`,
 - Lab 9 (konta, sesja, CSRF, ochrona stron, wylogowanie): gotowe na branchu `feature/lab9-auth`,
 - Lab 10 (walidacja JS, DOM, zdarzenia): gotowe na branchu `feature/lab10-javascript`,
-- następny krok: merge Lab 7/8, Lab 9 i Lab 10, potem Lab 11+ (Fetch, panele, security).
+- Lab 11 (Fetch API, panel administratora, API użytkowników): gotowe na branchu `feature/lab11-fetch`,
+- następny krok: merge Lab 7/8–11, potem Lab 12+ (security, testy, panele rolne).
