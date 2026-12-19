@@ -11,8 +11,8 @@
     const messages = {
         name: 'Imię i nazwisko musi mieć od 3 do 80 znaków.',
         email: 'Podaj poprawny adres e-mail.',
-        password: 'Hasło musi mieć co najmniej 8 znaków.',
-        password_confirm: 'Hasła nie są identyczne.',
+        password: 'Hasło musi mieć od 8 do 72 znaków, wielką i małą literę, cyfrę oraz znak specjalny.',
+        password_confirm: 'Hasła nie są takie same.',
         role: 'Wybierz rolę konta.',
         slot: 'Wybierz termin lekcji.',
         note: 'Notatka może mieć maksymalnie 300 znaków.',
@@ -143,6 +143,27 @@
         describedBy(fieldset, node.id, true);
     }
 
+    function passwordMessage(value) {
+        if (value.length === 0) {
+            return 'Podaj hasło.';
+        }
+
+        if (value.length < 8) {
+            return 'Hasło musi mieć co najmniej 8 znaków.';
+        }
+
+        if (value.length > 72) {
+            return 'Hasło może mieć maksymalnie 72 znaki.';
+        }
+
+        const strong = /[\p{Lu}]/u.test(value)
+            && /[\p{Ll}]/u.test(value)
+            && /\d/.test(value)
+            && /[^\p{L}\p{N}\s]/u.test(value);
+
+        return strong ? '' : messages.password;
+    }
+
     function validateField(form, element) {
         const value = element.type === 'checkbox' ? element.checked : element.value;
         const text = typeof value === 'string' ? value.trim() : '';
@@ -156,9 +177,13 @@
             message = EMAIL_PATTERN.test(text) ? '' : messages.email;
         } else if (element.name === 'password') {
             if (form.dataset.validate === 'login') {
-                message = value.length > 0 ? '' : 'Podaj hasło.';
+                if (value.length === 0) {
+                    message = 'Podaj hasło.';
+                } else if (value.length > 72) {
+                    message = 'Hasło może mieć maksymalnie 72 znaki.';
+                }
             } else {
-                message = value.length >= 8 ? '' : messages.password;
+                message = passwordMessage(value);
             }
         } else if (element.name === 'password_confirm') {
             const password = form.elements.namedItem('password');

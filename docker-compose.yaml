@@ -49,6 +49,9 @@ services:
       DB_NAME: ${POSTGRES_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_FORCE_HTTPS: ${APP_FORCE_HTTPS:-0}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      SESSION_SAMESITE: ${SESSION_SAMESITE:-Lax}
     depends_on:
       db:
         condition: service_healthy

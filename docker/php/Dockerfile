@@ -34,4 +34,6 @@ RUN { \
       echo 'max_file_uploads = 20'; \
     } > /usr/local/etc/php/conf.d/mealplanner.ini
 
+COPY docker/php/security.ini /usr/local/etc/php/conf.d/99-security.ini
+
 COPY . .

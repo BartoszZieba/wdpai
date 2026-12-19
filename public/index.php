@@ -12,12 +12,16 @@ use App\Controller\TutorController;
 use App\Controller\UserApiController;
 use App\Database;
 use App\Repository\BookingRepository;
+use App\Repository\LoginAttemptRepository;
 use App\Repository\TutorRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Support\Request;
 use App\Support\Session;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
+Request::enforceHttps();
+Request::sendSecurityHeaders();
 
 try {
     Session::start();
@@ -26,6 +30,7 @@ try {
     $tutorRepository = new TutorRepository($pdo);
     $bookingRepository = new BookingRepository($pdo);
     $userRepository = new UserRepository($pdo);
+    $loginAttemptRepository = new LoginAttemptRepository($pdo);
 
     /**
      * Punkt składania zależności: kontrolery dostają repozytoria,
@@ -35,13 +40,14 @@ try {
         $tutorRepository,
         $bookingRepository,
         $userRepository,
+        $loginAttemptRepository,
     ): AppController {
         return match ($class) {
             DefaultController::class => new DefaultController($tutorRepository),
             TutorController::class => new TutorController($tutorRepository),
             BookingController::class => new BookingController($tutorRepository, $bookingRepository),
             DashboardController::class => new DashboardController($bookingRepository),
-            SecurityController::class => new SecurityController($userRepository),
+            SecurityController::class => new SecurityController($userRepository, $loginAttemptRepository),
             AdminController::class => new AdminController(),
             UserApiController::class => new UserApiController($userRepository),
             default => throw new \RuntimeException('Nieznany kontroler: ' . $class),

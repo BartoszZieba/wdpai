@@ -4,6 +4,7 @@ $email = isset($email) && is_string($email) ? $email : '';
 $notice = isset($notice) && is_string($notice) ? $notice : null;
 $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
 $hasErrors = $errors !== [];
+$locked = isset($locked) && $locked === true;
 ?>
 <main class="auth-page">
     <div class="auth-shell">
@@ -21,9 +22,16 @@ $hasErrors = $errors !== [];
                 </div>
             <?php endif; ?>
 
+            <?php if ($locked && !$hasErrors): ?>
+                <div class="form-alert" id="login-locked" role="alert" tabindex="-1">
+                    <h2>Logowanie chwilowo zablokowane</h2>
+                    <p>Zbyt wiele nieudanych prób logowania. Odczekaj 15 minut i spróbuj ponownie.</p>
+                </div>
+            <?php endif; ?>
+
             <?php if ($hasErrors): ?>
                 <div class="form-alert" id="login-errors" role="alert" tabindex="-1">
-                    <h2>Nie udało się zalogować</h2>
+                    <h2><?= $locked ? 'Logowanie chwilowo zablokowane' : 'Nie udało się zalogować' ?></h2>
                     <ul>
                         <?php foreach ($errors as $message): ?>
                             <li><?= $this->e((string) $message) ?></li>
@@ -39,6 +47,7 @@ $hasErrors = $errors !== [];
                 data-validate="login"
                 novalidate
                 <?= $hasErrors ? 'aria-describedby="login-errors"' : '' ?>
+                <?= $locked ? 'data-locked="true"' : '' ?>
             >
                 <input type="hidden" name="csrf_token" value="<?= $this->e($csrfToken) ?>">
 
@@ -51,8 +60,9 @@ $hasErrors = $errors !== [];
                         value="<?= $this->e($email) ?>"
                         autocomplete="email"
                         inputmode="email"
-                        maxlength="120"
+                        maxlength="254"
                         required
+                        <?= $locked ? 'disabled' : '' ?>
                         <?= isset($errors['email']) ? 'aria-invalid="true" aria-describedby="login-email-error"' : '' ?>
                     >
                     <?php if (isset($errors['email'])): ?>
@@ -67,7 +77,9 @@ $hasErrors = $errors !== [];
                         id="login-password"
                         name="password"
                         autocomplete="current-password"
+                        maxlength="72"
                         required
+                        <?= $locked ? 'disabled' : '' ?>
                         <?= isset($errors['password']) ? 'aria-invalid="true" aria-describedby="login-password-error"' : '' ?>
                     >
                     <?php if (isset($errors['password'])): ?>
@@ -75,7 +87,7 @@ $hasErrors = $errors !== [];
                     <?php endif; ?>
                 </div>
 
-                <button class="button button--primary auth-form__submit" type="submit">
+                <button class="button button--primary auth-form__submit" type="submit" <?= $locked ? 'disabled' : '' ?>>
                     Zaloguj się
                 </button>
             </form>

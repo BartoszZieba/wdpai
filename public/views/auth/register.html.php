@@ -77,7 +77,7 @@ $roleDescriptions = [
                         value="<?= $this->e($email) ?>"
                         autocomplete="email"
                         inputmode="email"
-                        maxlength="120"
+                        maxlength="254"
                         required
                         <?= isset($errors['email']) ? 'aria-invalid="true" aria-describedby="register-email-error"' : '' ?>
                     >
@@ -95,13 +95,14 @@ $roleDescriptions = [
                             name="password"
                             autocomplete="new-password"
                             minlength="8"
+                            maxlength="72"
                             required
                             <?= isset($errors['password']) ? 'aria-invalid="true" aria-describedby="register-password-error"' : '' ?>
                         >
                         <?php if (isset($errors['password'])): ?>
                             <p class="field-error" id="register-password-error"><?= $this->e($errors['password']) ?></p>
                         <?php else: ?>
-                            <p class="field-hint">Minimum 8 znaków.</p>
+                            <p class="field-hint">8–72 znaki, wielka i mała litera, cyfra oraz znak specjalny.</p>
                         <?php endif; ?>
                     </div>
 
@@ -113,6 +114,7 @@ $roleDescriptions = [
                             name="password_confirm"
                             autocomplete="new-password"
                             minlength="8"
+                            maxlength="72"
                             required
                             <?= isset($errors['password_confirm']) ? 'aria-invalid="true" aria-describedby="register-password-confirm-error"' : '' ?>
                         >
