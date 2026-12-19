@@ -129,7 +129,7 @@ Brak `GET /logout` — wylogowanie zmienia stan, więc nie powinno być linkiem 
 - przygotowane zapytania PDO,
 - `LOWER(email)` + unikalny indeks,
 - `session_regenerate_id(true)` po logowaniu,
-- cookie sesji: `HttpOnly`, `SameSite=Lax`; `Secure` powinno być włączone na HTTPS,
+- cookie sesji: `HttpOnly`, `SameSite=Lax`; `Secure` jest ustawiane automatycznie na HTTPS (Lab 12),
 - CSRF z `hash_equals` na POST,
 - escaping przez `AppController::e()` w widokach,
 - generyczny błąd logowania,
@@ -146,7 +146,7 @@ Na czystej bazie (`docker compose down -v && docker compose up -d --build`):
 | `bookings.user_id` wypełnione dla 4 rekordów demo | OK |
 | rejestracja nowego konta | `303 /login?registered=1` |
 | logowanie poprawnych danych | `303 /dashboard` |
-| logowanie złego hasła | `422`, komunikat generyczny |
+| logowanie złego hasła | `401`, komunikat generyczny (Lab 12) |
 | CSRF zły token | `403` |
 | `GET /dashboard` jako gość | `303 /login` |
 | `GET /booking` jako gość | `303 /login`, po logowaniu powrót do `/booking?tutor=2` |
@@ -162,6 +162,6 @@ Na czystej bazie (`docker compose down -v && docker compose up -d --build`):
 
 - Role `student/tutor/admin` są zapisane, ale nie ma jeszcze paneli ani reguł typu „tylko admin może…”; to Lab 10+.
 - Brak resetu hasła i weryfikacji e-mail.
-- Brak rate limitingu logowania.
-- `Secure` cookie zależy od HTTPS; lokalnie jest HTTP.
+- Rate limiting logowania (3 próby / 15 min) dodano w Lab 12.
+- `Secure` cookie jest ustawiane automatycznie na HTTPS; lokalnie jest HTTP (Lab 12).
 - Testy są ręczne (curl/HTTP); automatyczne testy dopiero w Lab 14.

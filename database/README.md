@@ -6,6 +6,8 @@ Pliki są montowane do `/docker-entrypoint-initdb.d` i uruchamiane przez oficjal
 
 1. `001_schema.sql` — tabele, klucze obce, ograniczenia `CHECK`, indeksy, funkcja i trigger `updated_at`.
 2. `002_seed.sql` — 6 korepetytorów, działy, terminy, opinie i 4 rezerwacje demonstracyjne w różnych statusach.
+3. `003_lab11_users_block.sql` — kolumna `users.is_blocked` dla istniejących baz.
+4. `004_lab12_security.sql` — tabela `login_attempts` i indeksy audytu logowania.
 
 ## Tabele
 
@@ -17,6 +19,8 @@ Pliki są montowane do `/docker-entrypoint-initdb.d` i uruchamiane przez oficjal
 | `tutor_slots` | terminy 60-minutowe; `is_available` blokuje zajęty slot |
 | `tutor_reviews` | opinie widoczne na profilu |
 | `bookings` | rezerwacje; statusy `pending` / `accepted` / `completed` / `cancelled` / `declined` |
+| `users` | konta: `student` / `tutor` / `admin`, `password_hash`, `is_blocked` |
+| `login_attempts` | audyt logowania (e-mail, IP, sukces, czas); bez haseł |
 
 ## Reset bazy
 
