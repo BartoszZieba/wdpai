@@ -6,6 +6,9 @@ namespace App\Validation;
 
 final class AuthValidator
 {
+    public const PASSWORD_MIN_LENGTH = 8;
+    public const PASSWORD_MAX_BYTES = 72;
+
     /**
      * @return array{email: string, password: string}
      */
@@ -26,14 +29,16 @@ final class AuthValidator
 
         if ($data['email'] === '') {
             $errors['email'] = 'Podaj adres e-mail.';
-        } elseif ($this->length($data['email']) > 120) {
-            $errors['email'] = 'Adres e-mail może mieć maksymalnie 120 znaków.';
+        } elseif ($this->length($data['email']) > 254) {
+            $errors['email'] = 'Adres e-mail może mieć maksymalnie 254 znaki.';
         } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'Podaj poprawny adres e-mail.';
         }
 
         if ($data['password'] === '') {
             $errors['password'] = 'Podaj hasło.';
+        } elseif (strlen($data['password']) > self::PASSWORD_MAX_BYTES) {
+            $errors['password'] = 'Hasło może mieć maksymalnie 72 znaki.';
         }
 
         return $errors;
@@ -76,16 +81,20 @@ final class AuthValidator
 
         if ($data['email'] === '') {
             $errors['email'] = 'Podaj adres e-mail.';
-        } elseif ($this->length($data['email']) > 120) {
-            $errors['email'] = 'Adres e-mail może mieć maksymalnie 120 znaków.';
+        } elseif ($this->length($data['email']) > 254) {
+            $errors['email'] = 'Adres e-mail może mieć maksymalnie 254 znaki.';
         } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'Podaj poprawny adres e-mail.';
         }
 
         if ($data['password'] === '') {
             $errors['password'] = 'Podaj hasło.';
-        } elseif ($this->length($data['password']) < 8) {
+        } elseif ($this->length($data['password']) < self::PASSWORD_MIN_LENGTH) {
             $errors['password'] = 'Hasło musi mieć co najmniej 8 znaków.';
+        } elseif (strlen($data['password']) > self::PASSWORD_MAX_BYTES) {
+            $errors['password'] = 'Hasło może mieć maksymalnie 72 znaki.';
+        } elseif (!$this->isStrongPassword($data['password'])) {
+            $errors['password'] = 'Hasło musi zawierać wielką i małą literę, cyfrę oraz znak specjalny.';
         }
 
         if ($data['password_confirm'] === '') {
@@ -99,6 +108,14 @@ final class AuthValidator
         }
 
         return $errors;
+    }
+
+    private function isStrongPassword(string $password): bool
+    {
+        return preg_match('/\p{Lu}/u', $password) === 1
+            && preg_match('/\p{Ll}/u', $password) === 1
+            && preg_match('/\d/', $password) === 1
+            && preg_match('/[^\p{L}\p{N}\s]/u', $password) === 1;
     }
 
     private function text(mixed $value): string

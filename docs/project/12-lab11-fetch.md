@@ -2,7 +2,7 @@
 
 ## Status
 
-Lab 11 jest zaimplementowany na branchu `feature/lab11-fetch` (na bazie Lab 10). Panel `/admin/users` pobiera dane asynchronicznie przez Fetch API, a operacje blokowania i usuwania kont wykonują żądania `PATCH` i `DELETE` do chronionego API JSON.
+Lab 11 jest zaimplementowany na branchu `feature/lab11-fetch` (na bazie Lab 10). Lab 12 na branchu `feature/lab12-security` zmienił m.in. status logowania zablokowanego konta z 422 na 403 i dodał rate limiting. Panel `/admin/users` pobiera dane asynchronicznie przez Fetch API, a operacje blokowania i usuwania kont wykonują żądania `PATCH` i `DELETE` do chronionego API JSON.
 
 ## Endpointy
 
@@ -71,7 +71,7 @@ Kody błędów:
 - uczeń: panel i API → 403,
 - admin: panel 200, lista 3 kont, brak `password*` w JSON, `isBlocked` jako boolean,
 - brak CSRF przy `PATCH` i `DELETE` → 403, wiersz pozostaje,
-- blokada konta → 200; lista pokazuje `isBlocked: true`; logowanie zablokowane → 422 z „Konto jest zablokowane.”,
+- blokada konta → 200; lista pokazuje `isBlocked: true`; logowanie zablokowane → 403 z „Konto jest zablokowane.” (status poprawiony w Lab 12),
 - odblokowanie → 200; logowanie ucznia działa,
 - zły JSON → 400, `isBlocked: "true"` → 422, nieistniejące ID → 404,
 - blokada/usunięcie własnego konta admina → 422,

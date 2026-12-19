@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Exceptions\EmailAlreadyExistsException;
+use App\Repository\LoginAttemptRepository;
 use App\Repository\UserRepository;
 use App\Support\Auth;
+use App\Support\Request;
 use App\Support\Session;
 use App\Validation\AuthValidator;
 
@@ -19,8 +21,12 @@ final class SecurityController extends AppController
 
     private const DUMMY_PASSWORD_HASH = '$2y$10$pgWZlhJAtViOvXz4VavFculIUqsNYzterXKpXZuzkG9EzMW7dGUaq';
 
-    public function __construct(private readonly UserRepository $users)
-    {
+    private const LOCKED_MESSAGE = 'Zbyt wiele nieudanych prób logowania. Odczekaj 15 minut i spróbuj ponownie.';
+
+    public function __construct(
+        private readonly UserRepository $users,
+        private readonly LoginAttemptRepository $attempts,
+    ) {
     }
 
     public function login(): void
@@ -32,11 +38,14 @@ final class SecurityController extends AppController
         $errors = Session::pull('errors', []);
         $old = Session::pull('old', []);
         $notice = $this->loginNotice();
+        $locked = $this->attempts->countRecentFailuresForIp(Request::clientIp())
+            >= LoginAttemptRepository::MAX_FAILURES;
 
         $this->renderLogin(
             is_array($errors) ? $errors : [],
             is_array($old) && is_string($old['email'] ?? null) ? $old['email'] : '',
             is_string($notice) ? $notice : null,
+            $locked,
         );
     }
 
@@ -64,29 +73,62 @@ final class SecurityController extends AppController
             return;
         }
 
-        $user = $this->users->findByEmail($data['email']);
+        $ipAddress = Request::clientIp();
+        $email = $data['email'];
+
+        if ($this->attempts->countRecentFailures($email, $ipAddress) >= LoginAttemptRepository::MAX_FAILURES) {
+            http_response_code(429);
+            $this->renderLogin(
+                ['login' => self::LOCKED_MESSAGE],
+                $email,
+                null,
+                true,
+            );
+
+            return;
+        }
+
+        $user = $this->users->findByEmail($email);
         $passwordHash = $user?->passwordHash ?? self::DUMMY_PASSWORD_HASH;
 
         if ($user === null || !password_verify($data['password'], $passwordHash)) {
-            http_response_code(422);
+            $this->attempts->record($email, $ipAddress, false);
+            error_log(sprintf(
+                'MaturaKorki failed login for %s from %s',
+                $email,
+                $ipAddress,
+            ));
+
+            $failures = $this->attempts->countRecentFailures($email, $ipAddress);
+            $locked = $failures >= LoginAttemptRepository::MAX_FAILURES;
+            http_response_code($locked ? 429 : 401);
             $this->renderLogin(
-                ['login' => 'Nieprawidłowy e-mail lub hasło.'],
-                $data['email'],
+                ['login' => $locked ? self::LOCKED_MESSAGE : 'Nieprawidłowy e-mail lub hasło.'],
+                $email,
+                null,
+                $locked,
             );
 
             return;
         }
 
         if ($user->isBlocked) {
-            http_response_code(422);
+            $this->attempts->record($email, $ipAddress, false);
+            error_log(sprintf(
+                'MaturaKorki blocked login for %s from %s',
+                $email,
+                $ipAddress,
+            ));
+            http_response_code(403);
             $this->renderLogin(
                 ['login' => 'Konto jest zablokowane.'],
-                $data['email'],
+                $email,
             );
 
             return;
         }
 
+        $this->attempts->record($email, $ipAddress, true);
         Auth::login($user);
         $this->redirect(
             Auth::pullIntended() ?? ($user->isAdmin() ? '/admin/users' : '/dashboard'),
@@ -139,29 +181,31 @@ final class SecurityController extends AppController
 
         $errors = $validator->validateRegister($data);
 
-        if ($errors === [] && $this->users->emailExists($data['email'])) {
-            $errors['email'] = 'Konto dla tego adresu e-mail już istnieje.';
-        }
-
         if ($errors !== []) {
             Session::flash('errors', $errors);
             Session::flash('old', $this->safeRegisterData($data));
             $this->redirect('/register');
         }
 
+        // Hash liczymy zawsze, również dla zajętego e-maila, żeby czas
+        // odpowiedzi nie ujawniał, czy konto już istnieje.
+        $passwordHash = password_hash($data['password'], PASSWORD_DEFAULT);
+
         try {
             $this->users->create(
                 $data['name'],
                 $data['email'],
-                password_hash($data['password'], PASSWORD_DEFAULT),
+                $passwordHash,
                 $data['role'],
             );
         } catch (EmailAlreadyExistsException) {
-            Session::flash('errors', ['email' => 'Konto dla tego adresu e-mail już istnieje.']);
-            Session::flash('old', $this->safeRegisterData($data));
-            $this->redirect('/register');
+            error_log(sprintf(
+                'MaturaKorki registration attempt for existing email from %s',
+                Request::clientIp(),
+            ));
         }
 
+        // Ten sam komunikat i przekierowanie dla nowego i zajętego adresu.
         $this->redirect('/login?registered=1');
     }
 
@@ -182,13 +226,18 @@ final class SecurityController extends AppController
     /**
      * @param array<string, string> $errors
      */
-    private function renderLogin(array $errors, string $email, ?string $notice = null): void
-    {
+    private function renderLogin(
+        array $errors,
+        string $email,
+        ?string $notice = null,
+        bool $locked = false,
+    ): void {
         $this->render('auth/login', [
             'pageTitle' => 'Zaloguj się — MaturaKorki',
             'errors' => $errors,
             'email' => $email,
             'notice' => $notice,
+            'locked' => $locked,
             'showBackToTop' => false,
         ]);
     }
@@ -234,7 +283,7 @@ final class SecurityController extends AppController
         }
 
         if (isset($_GET['registered'])) {
-            return 'Konto zostało utworzone. Możesz się zalogować.';
+            return 'Jeśli podany adres e-mail był dostępny, konto zostało utworzone. Spróbuj się zalogować.';
         }
 
         if (isset($_GET['logged_out'])) {

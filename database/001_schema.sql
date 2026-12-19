@@ -14,6 +14,19 @@ CREATE TABLE users (
 
 CREATE UNIQUE INDEX users_email_unique ON users (LOWER(email));
 
+-- Audyt prób logowania (Lab 12). Hasła nigdy nie są tu zapisywane.
+CREATE TABLE login_attempts (
+    id           BIGSERIAL PRIMARY KEY,
+    email        VARCHAR(255) NOT NULL DEFAULT '',
+    ip_address   VARCHAR(45) NOT NULL DEFAULT '',
+    success      BOOLEAN NOT NULL DEFAULT FALSE,
+    attempted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_login_attempts_email_time ON login_attempts (LOWER(email), attempted_at DESC);
+CREATE INDEX idx_login_attempts_ip_time ON login_attempts (ip_address, attempted_at DESC);
+CREATE INDEX idx_login_attempts_time ON login_attempts (attempted_at DESC);
+
 CREATE TABLE tutors (
     id              BIGSERIAL PRIMARY KEY,
     name            VARCHAR(120) NOT NULL,

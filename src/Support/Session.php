@@ -21,8 +21,12 @@ final class Session
             return;
         }
 
-        $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (($_SERVER['SERVER_PORT'] ?? null) === '443');
+        $sameSite = Request::sameSite();
+        $secure = Request::isSecure() || $sameSite === 'None';
+
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.cookie_httponly', '1');
 
         session_name('maturakorki_session');
         session_set_cookie_params([
@@ -30,7 +34,7 @@ final class Session
             'path' => '/',
             'secure' => $secure,
             'httponly' => true,
-            'samesite' => 'Lax',
+            'samesite' => $sameSite,
         ]);
         session_start();
     }

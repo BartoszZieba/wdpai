@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-14: **Lab 1–11 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`, Lab 10 na branchu `feature/lab10-javascript`, Lab 11 na branchu `feature/lab11-fetch`; PR-y przed merge’em), Lab 12–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 12–15.
+Stan na 2026-12-19: **Lab 1–12 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`, Lab 10 na branchu `feature/lab10-javascript`, Lab 11 na branchu `feature/lab11-fetch`, Lab 12 na branchu `feature/lab12-security`; PR-y przed merge’em), Lab 13–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 13–15.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -79,7 +79,7 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 24 | Wylogowanie | ✅ | `POST /logout` + CSRF, czyszczenie sesji i cookie |
 | 25 | Widok/trigger/funkcja/transakcja | ❌ | brak |
 | 26 | JOIN + FK | ✅ | JOIN w `BookingRepository`, FK w schemacie |
-| 27 | Security Bingo | 🟡 | CSRF, escaping, sesja i auth są; brak demo SQLi/upload |
+| 27 | Security Bingo | ✅ | Tabela dowodów w README i `docs/project/13-lab12-security.md`; rate limiting, CSP, Secure/HttpOnly/SameSite, HTTPS w produkcji; testy XSS/SQLi/CSRF |
 | 28 | Brak replikacji | 🟡 | są partiale i `AppController::e()`, ale logika jest w kontrolerach |
 | 29 | Czystość kodu | 🟡 | prosty kod, ale brak warstw i testów |
 | 30 | Tłumaczenia | ❌ | brak |
@@ -329,8 +329,8 @@ Kryteria: 18, 19, 27.
 - [x] `data-theme` + `localStorage` + `prefers-color-scheme` + skrypt w `<head>`.
 - [ ] Kontrast AA, focus, target 44 px, labels.
 - [ ] Raport Lighthouse/axe/WAVE ze zrzutem i datą.
-- [ ] Security Bingo: hash, prepared statements, walidacja, escaping, CSRF, auth, upload.
-- [ ] Tabela dowodów w README (plik + linia + demo).
+- [x] Security Bingo: hash, prepared statements, walidacja, escaping, CSRF, auth, sesje, rate limiting (Lab 12).
+- [x] Tabela dowodów w README (plik + linia + demo).
 
 ### P6 — Lab 13/14: mail, CRON, upload, tłumaczenia, testy, deploy
 
