@@ -13,7 +13,7 @@ Status: zaimplementowany na branchu `feature/lab12-security` (na bazie Lab 11).
 | Rate limiting | `login_attempts`: maks. 3 nieudane próby w 15 minut dla e-maila lub IP → HTTP 429 i zablokowany formularz |
 | Audyt | Nieudane i udane próby logowania trafiają do `login_attempts` i logów aplikacji; hasła nigdy nie są zapisywane w logach ani w tabeli prób |
 | Walidacja | Format e-maila po stronie serwera, długości pól, hasło 8–72 bajty, wielka i mała litera, cyfra, znak specjalny |
-| Rejestracja | Brak ujawniania istnienia konta: duplikat e-maila kończy się tym samym przekierowaniem `/login?registered=1` i komunikatem warunkowym |
+| Rejestracja | Brak ujawniania istnienia konta: duplikat e-maila kończy się tym samym przekierowaniem `/login?registered=1&mail=sent` i komunikatem warunkowym |
 | HTTPS | `APP_FORCE_HTTPS=1` wymusza 308 na HTTPS; `TRUST_PROXY=1` obsługuje `X-Forwarded-Proto`/`X-Forwarded-For` za reverse proxy |
 | Produkcja | `docker/php/security.ini`: `display_errors=Off`, `display_startup_errors=Off`, `log_errors=On`, `expose_php=Off`, `zend.exception_ignore_args=On` |
 | Baza | Tabela `login_attempts` w `database/001_schema.sql` i migracji `database/004_lab12_security.sql` |
@@ -78,8 +78,8 @@ Lokalny Docker działa na `http://localhost:8080`, więc domyślnie `APP_FORCE_H
 | Poprawne logowanie | 303 → `/dashboard`; nowe ID sesji |
 | Wylogowanie z CSRF | 303 → `/login?logged_out=1`; `/dashboard` ponownie 303 |
 | Rejestracja słabego hasła `Abcdef12` | 303 → `/register` + błąd złożoności |
-| Rejestracja poprawnego hasła | 303 → `/login?registered=1`; konto utworzone |
-| Rejestracja duplikatu e-maila | 303 → `/login?registered=1`; brak drugiego konta; komunikat warunkowy |
+| Rejestracja poprawnego hasła | 303 → `/login?registered=1&mail=sent`; konto utworzone |
+| Rejestracja duplikatu e-maila | 303 → `/login?registered=1&mail=sent`; brak drugiego konta; komunikat warunkowy |
 | XSS w imieniu: `<script>alert(1)</script>` | w HTML wyłącznie `&lt;script&gt;`; brak surowego skryptu |
 | SQLi w e-mailu: `student@maturakorki.pl' OR '1'='1` | 422 — odrzucone przez walidację formatu e-maila; brak zapytania SQL |
 | Hasła w logach i `login_attempts` | 0 trafień; w logach tylko e-mail/IP |

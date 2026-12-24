@@ -52,6 +52,11 @@ services:
       APP_FORCE_HTTPS: ${APP_FORCE_HTTPS:-0}
       TRUST_PROXY: ${TRUST_PROXY:-0}
       SESSION_SAMESITE: ${SESSION_SAMESITE:-Lax}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-noreply@maturakorki.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-MaturaKorki}
+      MAIL_TIMEOUT: ${MAIL_TIMEOUT:-10}
     depends_on:
       db:
         condition: service_healthy

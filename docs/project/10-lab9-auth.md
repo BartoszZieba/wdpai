@@ -64,7 +64,7 @@ Hash w `database/002_seed.sql` został wygenerowany przez `password_hash(..., PA
 3. sprawdzenie duplikatu e-maila (`UserRepository::emailExists`),
 4. `password_hash($password, PASSWORD_DEFAULT)`,
 5. `UserRepository::create()` (unikalny indeks jest ostatnią linią obrony),
-6. PRG → `/login?registered=1`.
+6. PRG → `/login?registered=1&mail=sent` (Lab 13 dodaje wynik wysyłki e-maila).
 
 Po sukcesie użytkownik nie jest automatycznie logowany; loguje się swoim hasłem. Duplikat e-maila wraca na `/register` z komunikatem przy polu.
 
@@ -144,7 +144,7 @@ Na czystej bazie (`docker compose down -v && docker compose up -d --build`):
 |---|---|
 | `users` istnieje, 3 konta demo | OK |
 | `bookings.user_id` wypełnione dla 4 rekordów demo | OK |
-| rejestracja nowego konta | `303 /login?registered=1` |
+| rejestracja nowego konta | `303 /login?registered=1&mail=sent` |
 | logowanie poprawnych danych | `303 /dashboard` |
 | logowanie złego hasła | `401`, komunikat generyczny (Lab 12) |
 | CSRF zły token | `403` |

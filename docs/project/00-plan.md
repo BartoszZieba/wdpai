@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-19: **Lab 1–12 gotowe** (Lab 7/8 na branchu `feature/lab7-8-database`, Lab 9 na branchu `feature/lab9-auth`, Lab 10 na branchu `feature/lab10-javascript`, Lab 11 na branchu `feature/lab11-fetch`, Lab 12 na branchu `feature/lab12-security`; PR-y przed merge’em), Lab 13–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 13–15.
+Stan na 2026-12-24: **Lab 1–13 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13 — Mailpit, e-mail powitalny — na branchu `feature/lab13-mail`), Lab 14–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 14–15.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -30,7 +30,7 @@ Stan na 2026-12-19: **Lab 1–12 gotowe** (Lab 7/8 na branchu `feature/lab7-8-da
 | 10 | JavaScript: DOM, zdarzenia, walidacja | 14 | trzeba podzielić kod na moduły |
 | 11 | Fetch API / AJAX | 15 | panel admina + `/api/users`, `PATCH /block`, `DELETE` |
 | 12 | Security Bingo, CSRF, XSS, SQLi, sesje | 27 | obowiązkowa tabela dowodów w README |
-| 13 | Upload, Mailpit, CRON, streaming, mapy, `.env` | 32, 33, 34, 35 | treść Lab 13 = tylko Mailpit; CRON i upload dołożymy |
+| 13 | Upload, Mailpit, CRON, streaming, mapy, `.env` | 32, 33, 34, 35 | treść Lab 13 = tylko Mailpit (zrobione); CRON i upload dołożymy |
 | 14 | Testy, WCAG, tłumaczenia, dokumentacja, eksport DB, deploy | 1, 12, 19, 30, 31, 36 | treść Lab 14 = tylko deploy; resztę dołożymy |
 | 15 | Ewaluacja | — | checklista końcowa |
 
@@ -85,7 +85,7 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 30 | Tłumaczenia | ❌ | brak |
 | 31 | Testy | ❌ | brak |
 | 32 | CRON | ❌ | brak |
-| 33 | PHP Mailer | ❌ | Mailpit jest, ale brak wysyłki |
+| 33 | PHP Mailer | ✅ | `MailService` (SMTP `mailpit:1025`), e-mail powitalny i obsługa awarii (Lab 13) |
 | 34 | Upload | ❌ | brak |
 | 35 | `.env` | ✅ | `.env.example`, brak sekretów w repo |
 | 36 | Deploy | ❌ | brak publicznego adresu |
@@ -336,7 +336,8 @@ Kryteria: 18, 19, 27.
 
 Kryteria: 30–36.
 
-- [ ] PHPMailer + Mailpit `mailpit:1025`; welcome + reminder.
+- [x] `MailService` (SMTP `mailpit:1025`) + Mailpit; e-mail powitalny po rejestracji (Lab 13).
+- [ ] Przypomnienia o lekcjach przez CRON.
 - [ ] `bin/cron/send-lesson-reminders.php`, idempotencja, log.
 - [ ] Upload avatara: MIME, rozmiar, losowa nazwa, ścieżka w DB.
 - [ ] `Translator` + `lang/pl.php` + `lang/en.php`; walidacja i błędy.
