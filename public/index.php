@@ -16,6 +16,7 @@ use App\Repository\LoginAttemptRepository;
 use App\Repository\TutorRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Service\MailService;
 use App\Support\Request;
 use App\Support\Session;
 
@@ -31,6 +32,7 @@ try {
     $bookingRepository = new BookingRepository($pdo);
     $userRepository = new UserRepository($pdo);
     $loginAttemptRepository = new LoginAttemptRepository($pdo);
+    $mailService = new MailService();
 
     /**
      * Punkt składania zależności: kontrolery dostają repozytoria,
@@ -41,13 +43,14 @@ try {
         $bookingRepository,
         $userRepository,
         $loginAttemptRepository,
+        $mailService,
     ): AppController {
         return match ($class) {
             DefaultController::class => new DefaultController($tutorRepository),
             TutorController::class => new TutorController($tutorRepository),
             BookingController::class => new BookingController($tutorRepository, $bookingRepository),
             DashboardController::class => new DashboardController($bookingRepository),
-            SecurityController::class => new SecurityController($userRepository, $loginAttemptRepository),
+            SecurityController::class => new SecurityController($userRepository, $loginAttemptRepository, $mailService),
             AdminController::class => new AdminController(),
             UserApiController::class => new UserApiController($userRepository),
             default => throw new \RuntimeException('Nieznany kontroler: ' . $class),

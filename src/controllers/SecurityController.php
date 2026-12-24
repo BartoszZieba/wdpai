@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Exceptions\EmailAlreadyExistsException;
 use App\Repository\LoginAttemptRepository;
 use App\Repository\UserRepository;
+use App\Service\MailService;
 use App\Support\Auth;
 use App\Support\Request;
 use App\Support\Session;
@@ -26,6 +27,7 @@ final class SecurityController extends AppController
     public function __construct(
         private readonly UserRepository $users,
         private readonly LoginAttemptRepository $attempts,
+        private readonly MailService $mailer,
     ) {
     }
 
@@ -191,6 +193,8 @@ final class SecurityController extends AppController
         // odpowiedzi nie ujawniał, czy konto już istnieje.
         $passwordHash = password_hash($data['password'], PASSWORD_DEFAULT);
 
+        $created = false;
+
         try {
             $this->users->create(
                 $data['name'],
@@ -198,6 +202,7 @@ final class SecurityController extends AppController
                 $passwordHash,
                 $data['role'],
             );
+            $created = true;
         } catch (EmailAlreadyExistsException) {
             error_log(sprintf(
                 'MaturaKorki registration attempt for existing email from %s',
@@ -205,8 +210,24 @@ final class SecurityController extends AppController
             ));
         }
 
-        // Ten sam komunikat i przekierowanie dla nowego i zajętego adresu.
-        $this->redirect('/login?registered=1');
+        $mailStatus = 'sent';
+
+        if ($created) {
+            try {
+                $this->mailer->sendWelcomeEmail($data['email'], $data['name']);
+            } catch (\Throwable $exception) {
+                error_log(sprintf(
+                    'MaturaKorki welcome mail failed for %s: %s',
+                    $data['email'],
+                    $exception->getMessage(),
+                ));
+                $mailStatus = 'failed';
+            }
+        }
+
+        // Dla zajętego adresu nie wysyłamy kolejnej wiadomości, ale zostawiamy
+        // ten sam komunikat i mail=sent, żeby rejestracja nie ujawniała kont.
+        $this->redirect('/login?registered=1&mail=' . $mailStatus);
     }
 
     /**
@@ -283,7 +304,13 @@ final class SecurityController extends AppController
         }
 
         if (isset($_GET['registered'])) {
-            return 'Jeśli podany adres e-mail był dostępny, konto zostało utworzone. Spróbuj się zalogować.';
+            $mailStatus = $_GET['mail'] ?? null;
+
+            if ($mailStatus === 'failed') {
+                return 'Jeśli podany adres e-mail był dostępny, konto zostało utworzone, ale nie udało się wysłać wiadomości powitalnej. Spróbuj się zalogować.';
+            }
+
+            return 'Jeśli podany adres e-mail był dostępny, konto zostało utworzone. Wysłaliśmy wiadomość powitalną. Spróbuj się zalogować.';
         }
 
         if (isset($_GET['logged_out'])) {
