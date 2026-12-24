@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-24: **Lab 1–13 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13 — Mailpit, e-mail powitalny — na branchu `feature/lab13-mail`), Lab 14–15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 14–15.
+Stan na 2026-12-24: **Lab 1–14 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13 — Mailpit — na branchu `feature/lab13-mail`, Lab 14 — produkcyjny compose z Caddy — na branchu `feature/lab14-deploy`), Lab 15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 15.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -31,7 +31,7 @@ Stan na 2026-12-24: **Lab 1–13 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13
 | 11 | Fetch API / AJAX | 15 | panel admina + `/api/users`, `PATCH /block`, `DELETE` |
 | 12 | Security Bingo, CSRF, XSS, SQLi, sesje | 27 | obowiązkowa tabela dowodów w README |
 | 13 | Upload, Mailpit, CRON, streaming, mapy, `.env` | 32, 33, 34, 35 | treść Lab 13 = tylko Mailpit (zrobione); CRON i upload dołożymy |
-| 14 | Testy, WCAG, tłumaczenia, dokumentacja, eksport DB, deploy | 1, 12, 19, 30, 31, 36 | treść Lab 14 = tylko deploy; resztę dołożymy |
+| 14 | Testy, WCAG, tłumaczenia, dokumentacja, eksport DB, deploy | 1, 12, 19, 30, 31, 36 | treść Lab 14 = deploy (zrobione lokalnie); resztę dołożymy |
 | 15 | Ewaluacja | — | checklista końcowa |
 
 ### Czego laby nie dowożą same
@@ -88,7 +88,7 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 33 | PHP Mailer | ✅ | `MailService` (SMTP `mailpit:1025`), e-mail powitalny i obsługa awarii (Lab 13) |
 | 34 | Upload | ❌ | brak |
 | 35 | `.env` | ✅ | `.env.example`, brak sekretów w repo |
-| 36 | Deploy | ❌ | brak publicznego adresu |
+| 36 | Deploy | 🟡 | `compose.production.yaml` + `Caddyfile` + HTTPS przetestowane lokalnie na `https://localhost`; brak publicznego VPS/URL |
 
 ## 4. Docelowa struktura repo
 
@@ -343,7 +343,8 @@ Kryteria: 30–36.
 - [ ] `Translator` + `lang/pl.php` + `lang/en.php`; walidacja i błędy.
 - [ ] PHPUnit: poprawne i błędne przypadki; `composer test`.
 - [ ] README finalne: screeny 5+5, ERD, architektura, testy, WCAG, Security Bingo, CRON, deploy.
-- [ ] Deploy publiczny na Azure + link w README.
+- [x] Produkcyjny `compose.production.yaml`: Caddy (HTTPS), nginx, PHP-FPM, PostgreSQL, test lokalny na `https://localhost` (Lab 14).
+- [ ] Deploy publiczny na VPS/Azure + link w README.
 
 ### P7 — Lab 15: audyt i demo
 
