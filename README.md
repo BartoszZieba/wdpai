@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu **Projektowanie Aplikacji Internetowych (WDPAI
 
 Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematyki. Pozwala filtrować profile po poziomie i dziale, sprawdzić opinie, zarezerwować termin i zarządzać lekcjami w panelu ucznia.
 
-> Etap Lab 13: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API.
+> Etap Lab 14: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API. Przygotowano osobny konfig produkcyjny z Caddy (automatyczny HTTPS), nginx, PHP-FPM i PostgreSQL.
 
 ## Funkcje
 
@@ -34,7 +34,8 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | Backend | PHP 8.3 (PHP-FPM), autorski routing MVC |
 | Serwer HTTP | nginx (FastCGI) |
 | Baza danych | PostgreSQL 16, PDO, SQL (schemat + dane demo w `database/`) |
-| Konteneryzacja | Docker Compose |
+| Konteneryzacja | Docker Compose (dev i `compose.production.yaml`) |
+| Produkcja | Caddy 2 (HTTPS + reverse proxy), nginx, PHP-FPM, PostgreSQL |
 | Autoloading | Composer (PSR-4) |
 | Stylowanie | CSS: custom properties, Flexbox, Grid, mobile-first; motyw light/dark |
 | Narzędzia | Mailpit, pgAdmin, Ollama (profil `ai`) |
@@ -63,6 +64,21 @@ docker compose up -d --build
 > `vendor/` nie jest zapisywany w repozytorium. Autoloader generuje się automatycznie przy starcie kontenera `php`; ręcznie uruchom `docker compose exec php composer dump-autoload` tylko po zmianie `composer.json`.
 >
 > Ollama ma profil `ai`, więc domyślne `docker compose up` nie pobiera jej ani nie uruchamia.
+
+### Produkcja (Lab 14)
+
+Osobny plik `compose.production.yaml` uruchamia Caddy (publiczne 80/443 + automatyczny HTTPS), nginx, PHP-FPM i PostgreSQL bez publikowania portu bazy. Kod jest montowany tylko do odczytu, a `vendor/` trafia do nazwanego wolumenu. Konfiguracja: `.env.production.example` (skopiuj do `.env` na serwerze i ustaw `DOMAIN`, `POSTGRES_PASSWORD`).
+
+```bash
+# lokalny test produkcyjnego TLS (Caddy użyje lokalnego CA):
+cp .env.production.example .env.production
+# ustaw DOMAIN=localhost w .env.production
+docker compose -f compose.production.yaml --env-file .env.production -p wdpai-prod up -d --build
+curl -kI https://localhost/
+docker compose -f compose.production.yaml --env-file .env.production -p wdpai-prod down -v
+```
+
+Na VPS: `cp .env.production.example .env`, uzupełnij domenę i hasło, a następnie `docker compose -f compose.production.yaml up -d --build`. Pełna instrukcja (VPS, SSH, UFW, DNS, aktualizacje, testy lokalne): `docs/project/15-lab14-deploy.md`. Publiczny URL nie jest jeszcze dostępny — konfiguracja została przetestowana lokalnie.
 
 ## Routing
 
@@ -128,6 +144,9 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
 .
 ├── composer.json          # autoloading PSR-4
 ├── docker-compose.yaml
+├── compose.production.yaml  # produkcja: Caddy + nginx + PHP-FPM + PostgreSQL
+├── Caddyfile                # automatyczny HTTPS i reverse_proxy
+├── .env.production.example  # szablon konfiguracji produkcji
 ├── database/              # schemat, seed i migracje 003/004 (init PostgreSQL)
 ├── docker/                # obrazy nginx, PHP, PostgreSQL
 ├── public/                # jedyny publiczny katalog (front controller)
@@ -155,7 +174,7 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
 
 Przepływ żądania: `public/index.php` → `App\Routing` → kontroler → `AppController::render()` → widok → `layout.html.php`. Zależności (PDO i repozytoria) są składane w `public/index.php` i przekazywane kontrolerom przez fabrykę w routerze.
 
-Dane korepetytorów, terminów, opinii, rezerwacji i kont pochodzą z PostgreSQL. Schemat, seed i migracje: `database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql` i `database/004_lab12_security.sql`; szczegóły: `docs/project/08-lab7-8-database.md`, `docs/project/10-lab9-auth.md`, `docs/project/12-lab11-fetch.md`, `docs/project/13-lab12-security.md` i `docs/project/14-lab13-mail.md`.
+Dane korepetytorów, terminów, opinii, rezerwacji i kont pochodzą z PostgreSQL. Schemat, seed i migracje: `database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql` i `database/004_lab12_security.sql`; szczegóły: `docs/project/08-lab7-8-database.md`, `docs/project/10-lab9-auth.md`, `docs/project/12-lab11-fetch.md`, `docs/project/13-lab12-security.md`, `docs/project/14-lab13-mail.md` i `docs/project/15-lab14-deploy.md`.
 
 ## Konfiguracja
 
@@ -164,6 +183,8 @@ Wszystkie sekrety i parametry środowiska trzymamy w `.env` (ignorowanym przez G
 | Zmienna | Opis |
 |---|---|
 | `APP_PORT` | port aplikacji (domyślnie 8080) |
+| `DOMAIN` | domena produkcyjna używana przez Caddy (`.env.production`) |
+| `PROXY_HTTP_PORT` / `PROXY_HTTPS_PORT` | opcjonalne porty hosta dla Caddy w produkcji (domyślnie 80/443) |
 | `POSTGRES_*` | dane bazy PostgreSQL (kontener `db`) |
 | `DB_*` | wewnętrzne dane połączenia PHP → PostgreSQL; ustawiane w `docker-compose.yaml` |
 | `PGADMIN_*` | dane logowania pgAdmin |

@@ -5,7 +5,7 @@
 MaturaKorki — aplikacja internetowa dla maturzystów szukających korepetytora z matematyki.
 Umożliwia filtrowanie profili, sprawdzanie opinii, rezerwację terminu i przeglądanie lekcji w panelu ucznia.
 
-To projekt zaliczeniowy WDPAI. Obecny etap: Lab 13 — routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, rezerwacje w PostgreSQL, konta z sesją i CSRF, API administratora oraz e-mail powitalny wysyłany przez Mailpit. Pozostałe laboratoria 14–15 są przed nami.
+To projekt zaliczeniowy WDPAI. Obecny etap: Lab 14 — routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, rezerwacje w PostgreSQL, konta z sesją i CSRF, API administratora, e-mail powitalny przez Mailpit oraz produkcyjny Docker Compose z Caddy i automatycznym HTTPS. Pozostało Laboratorium 15 (audyt i demo).
 
 ## Architektura
 

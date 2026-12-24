@@ -17,6 +17,7 @@
 | `12-lab11-fetch.md` | Lab 11: Fetch API, endpointy JSON, panel administratora, blokowanie/usuwanie kont, CSRF |
 | `13-lab12-security.md` | Lab 12: Security Bingo, rate limiting, CSP, bezpieczne sesje, HTTPS, testy bezpieczeństwa |
 | `14-lab13-mail.md` | Lab 13: Mailpit, MailService, e-mail powitalny, obsługa awarii SMTP |
+| `15-lab14-deploy.md` | Lab 14: deploy produkcyjny Caddy + nginx + PHP-FPM + PostgreSQL, test lokalny, kroki VPS |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
@@ -36,5 +37,6 @@
 - Lab 10 (walidacja JS, DOM, zdarzenia): gotowe na branchu `feature/lab10-javascript`,
 - Lab 11 (Fetch API, panel administratora, API użytkowników): gotowe na branchu `feature/lab11-fetch`,
 - Lab 12 (Security Bingo, CSRF, XSS, SQLi, rate limiting, bezpieczne sesje, HTTPS): gotowe i zmergowane,
-- Lab 13 (Mailpit, e-mail powitalny, obsługa awarii SMTP): gotowe na branchu `feature/lab13-mail`,
-- następny krok: upload, CRON, tłumaczenia, testy, WCAG, deploy (Lab 14 + plan P6).
+- Lab 13 (Mailpit, e-mail powitalny, obsługa awarii SMTP): gotowe,
+- Lab 14 (produkcyjny compose z Caddy, HTTPS, nginx, PHP-FPM i PostgreSQL): gotowe i przetestowane lokalnie na `https://localhost`,
+- następny krok: publiczny deploy/VPS + link w README, potem Lab 15 i audyt 36 kryteriów.
