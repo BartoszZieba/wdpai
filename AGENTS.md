@@ -5,7 +5,7 @@
 MaturaKorki — aplikacja internetowa dla maturzystów szukających korepetytora z matematyki.
 Umożliwia filtrowanie profili, sprawdzanie opinii, rezerwację terminu i przeglądanie lekcji w panelu ucznia.
 
-To projekt zaliczeniowy WDPAI. Obecny etap: Lab 9 — routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, rezerwacje w PostgreSQL oraz działające konta: rejestracja, logowanie, sesja, CSRF i wylogowanie. Pozostałe laboratoria 10–15 są przed nami.
+To projekt zaliczeniowy WDPAI. Obecny etap: Lab 13 — routing MVC, semantyczne widoki HTML, responsywny CSS, motyw light/dark, rezerwacje w PostgreSQL, konta z sesją i CSRF, API administratora oraz e-mail powitalny wysyłany przez Mailpit. Pozostałe laboratoria 14–15 są przed nami.
 
 ## Architektura
 
@@ -28,6 +28,7 @@ public/index.php
 - `App\Models\Tutor` + `App\Models\Booking` — typowane encje domenowe.
 - `App\Repository\TutorRepository` + `App\Repository\BookingRepository` — SQL, mapowanie i transakcje.
 - `App\Support\Session` — sesja, flash i CSRF.
+- `App\Service\MailService` — klient SMTP dla Mailpita (e-mail powitalny).
 - `public/views/` — warstwa prezentacji, layout, partiale i escaping.
 
 ## Struktura katalogów
@@ -53,6 +54,7 @@ public/index.php
     ├── controllers/
     ├── Models/
     ├── Validation/
+    ├── services/           # MailService (SMTP / Mailpit)
     └── Support/
 ```
 
@@ -131,7 +133,8 @@ Oczekiwane: 200 dla istniejących tras, 404 dla `/tutors/999` i nieznanych adres
 - CSS, layout, motyw i nawigacja mobilna są gotowe.
 - Formularze rezerwacji i kont mają walidację serwerową, CSRF oraz PRG; rezerwacje są zapisywane w PostgreSQL w transakcji z blokadą slotu.
 - `/login`, `/register` i `POST /logout` obsługują prawdziwe konta w tabeli `users`; hasła są hashowane, sesja jest odnawiana po logowaniu, a `/dashboard`, `/booking` i `/booking/success` są chronione po stronie serwera.
-- JavaScript: `public/js/themes.js` (motyw) i `public/js/nav.js` (menu mobilne); brak Fetch API.
+- JavaScript: `public/js/themes.js` (motyw), `public/js/nav.js` (menu mobilne), `public/js/forms.js` (walidacja), `public/js/users.js` (Fetch API).
+- Po rejestracji `MailService` wysyła e-mail powitalny przez `mailpit:1025`; awaria SMTP nie cofa konta i kończy się `mail=failed`.
 - Dane korepetytorów, slotów, opinii, rezerwacji i kont pochodzą z PostgreSQL (`database/`).
 - Ollama nie jest częścią aplikacji; pojawia się wyłącznie jako temat Lab 4.
 

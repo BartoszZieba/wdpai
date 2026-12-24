@@ -16,6 +16,7 @@
 | `11-lab10-javascript.md` | Lab 10: DOM, zdarzenia, walidacja formularzy, licznik, podgląd terminu |
 | `12-lab11-fetch.md` | Lab 11: Fetch API, endpointy JSON, panel administratora, blokowanie/usuwanie kont, CSRF |
 | `13-lab12-security.md` | Lab 12: Security Bingo, rate limiting, CSP, bezpieczne sesje, HTTPS, testy bezpieczeństwa |
+| `14-lab13-mail.md` | Lab 13: Mailpit, MailService, e-mail powitalny, obsługa awarii SMTP |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
@@ -34,5 +35,6 @@
 - Lab 9 (konta, sesja, CSRF, ochrona stron, wylogowanie): gotowe na branchu `feature/lab9-auth`,
 - Lab 10 (walidacja JS, DOM, zdarzenia): gotowe na branchu `feature/lab10-javascript`,
 - Lab 11 (Fetch API, panel administratora, API użytkowników): gotowe na branchu `feature/lab11-fetch`,
-- Lab 12 (Security Bingo, CSRF, XSS, SQLi, rate limiting, bezpieczne sesje, HTTPS): gotowe na branchu `feature/lab12-security`,
-- następny krok: merge Lab 7/8–12, potem Lab 13+ (upload, Mailpit, CRON, tłumaczenia, testy, deploy).
+- Lab 12 (Security Bingo, CSRF, XSS, SQLi, rate limiting, bezpieczne sesje, HTTPS): gotowe i zmergowane,
+- Lab 13 (Mailpit, e-mail powitalny, obsługa awarii SMTP): gotowe na branchu `feature/lab13-mail`,
+- następny krok: upload, CRON, tłumaczenia, testy, WCAG, deploy (Lab 14 + plan P6).

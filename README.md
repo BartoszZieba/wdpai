@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu **Projektowanie Aplikacji Internetowych (WDPAI
 
 Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematyki. Pozwala filtrować profile po poziomie i dziale, sprawdzić opinie, zarezerwować termin i zarządzać lekcjami w panelu ucznia.
 
-> Etap Lab 12: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Administrator zarządza kontami przez chronione API JSON i panel Fetch API.
+> Etap Lab 13: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API.
 
 ## Funkcje
 
@@ -17,6 +17,7 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | Potwierdzenie | Numer zgłoszenia i status „Oczekuje na akceptację” (`/booking/success`) |
 | Panel ucznia | Najbliższe lekcje, historia i opinie z bazy (`/dashboard`) |
 | Konta | Rejestracja, logowanie i wylogowanie; hasła jako `password_hash`, sesja, CSRF i ochrona stron |
+| E-mail powitalny | Po rejestracji `MailService` wysyła wiadomość przez SMTP `mailpit:1025`; błąd poczty nie cofa konta |
 | Bezpieczeństwo | Security Bingo: prepared statements, escaping, CSP, rate limiting (3 próby / 15 min), bezpieczne cookies, HTTPS w produkcji |
 | Walidacja JS | Komunikaty przy polach, podsumowanie błędów, licznik notatki i podgląd terminu (`public/js/forms.js`) |
 | Panel administratora | Lista kont, blokowanie/odblokowanie i usuwanie przez Fetch API (`/admin/users`) |
@@ -101,7 +102,7 @@ Po sukcesie aplikacja robi przekierowanie `303` na `/booking/success` (wzorzec P
 
 ## Konta (Lab 9)
 
-Rejestracja tworzy konto w tabeli `users`, zapisuje hasło przez `password_hash()` i po sukcesie przenosi na `/login?registered=1`. Rejestracja nie ujawnia, czy e-mail już istnieje — duplikat kończy się tym samym przekierowaniem i komunikatem warunkowym. Logowanie sprawdza `password_verify()`, a po sukcesie wywołuje `session_regenerate_id(true)`; nieudane logowanie pokazuje generyczny komunikat „Nieprawidłowy e-mail lub hasło.”. Po 3 nieudanych próbach w 15 minutach (dla e-maila lub IP) logowanie zwraca HTTP 429 i blokuje formularz. Formularze mają CSRF, walidację serwerową i przekierowania PRG. Wylogowanie to `POST /logout` z tokenem CSRF — czyści sesję, cookie i wywołuje `session_destroy()`.
+Rejestracja tworzy konto w tabeli `users`, zapisuje hasło przez `password_hash()` i po sukcesie przenosi na `/login?registered=1&mail=sent`. Rejestracja nie ujawnia, czy e-mail już istnieje — duplikat kończy się tym samym przekierowaniem i komunikatem warunkowym (bez ponownej wysyłki). Logowanie sprawdza `password_verify()`, a po sukcesie wywołuje `session_regenerate_id(true)`; nieudane logowanie pokazuje generyczny komunikat „Nieprawidłowy e-mail lub hasło.”. Po 3 nieudanych próbach w 15 minutach (dla e-maila lub IP) logowanie zwraca HTTP 429 i blokuje formularz. Formularze mają CSRF, walidację serwerową i przekierowania PRG. Wylogowanie to `POST /logout` z tokenem CSRF — czyści sesję, cookie i wywołuje `session_destroy()`.
 
 Strony `/dashboard`, `/booking` i `/booking/success` są chronione po stronie serwera. Panel ucznia pokazuje wyłącznie rezerwacje zalogowanego użytkownika; dane właściciela rezerwacji są brane z sesji, a nie z pól formularza. Po wejściu na chroniony adres jako gość aplikacja zapamiętuje docelowy URL i wraca do niego po logowaniu.
 
@@ -114,6 +115,12 @@ Konta demo (hasło `MaturaKorki123!`):
 | Admin | `admin@maturakorki.pl` |
 
 Szczegóły: `docs/project/10-lab9-auth.md`. Historyczny opis samych formularzy: `docs/project/07-auth-ui.md`.
+
+## E-mail powitalny (Lab 13)
+
+Po zapisaniu nowego konta `SecurityController` wywołuje `App\Service\MailService`, który łączy się z Mailpitem (`mailpit:1025`) przez `fsockopen()` i prowadzi jawną rozmowę SMTP (`EHLO`, `MAIL FROM`, `RCPT TO`, `DATA`, `QUIT`). Wiadomość ma kodowane UTF-8 nagłówki `From` i `Subject`, treść `text/plain; charset=UTF-8`, personalizowane imię oraz zabezpieczenie kropek (dot-stuffing).
+
+Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja kończy się powodzeniem, przekierowanie zawiera `mail=failed`, a techniczny błąd trafia do logu PHP — użytkownik widzi tylko krótki komunikat. Panel Mailpita: http://localhost:8025. Szczegóły i testy: `docs/project/14-lab13-mail.md`.
 
 ## Struktura projektu
 
@@ -142,12 +149,13 @@ Szczegóły: `docs/project/10-lab9-auth.md`. Historyczny opis samych formularzy:
     ├── Repository/        # TutorRepository, BookingRepository, UserRepository, LoginAttemptRepository
     ├── Exceptions/        # SlotUnavailableException, EmailAlreadyExistsException
     ├── Validation/        # BookingValidator, AuthValidator — reguły formularzy
+    ├── services/          # MailService — klient SMTP dla Mailpita (Lab 13)
     └── Support/           # Session (CSRF, flash), Auth (sesja użytkownika), Request (HTTPS, nagłówki, IP)
 ```
 
 Przepływ żądania: `public/index.php` → `App\Routing` → kontroler → `AppController::render()` → widok → `layout.html.php`. Zależności (PDO i repozytoria) są składane w `public/index.php` i przekazywane kontrolerom przez fabrykę w routerze.
 
-Dane korepetytorów, terminów, opinii, rezerwacji i kont pochodzą z PostgreSQL. Schemat, seed i migracje: `database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql` i `database/004_lab12_security.sql`; szczegóły: `docs/project/08-lab7-8-database.md`, `docs/project/10-lab9-auth.md`, `docs/project/12-lab11-fetch.md` i `docs/project/13-lab12-security.md`.
+Dane korepetytorów, terminów, opinii, rezerwacji i kont pochodzą z PostgreSQL. Schemat, seed i migracje: `database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql` i `database/004_lab12_security.sql`; szczegóły: `docs/project/08-lab7-8-database.md`, `docs/project/10-lab9-auth.md`, `docs/project/12-lab11-fetch.md`, `docs/project/13-lab12-security.md` i `docs/project/14-lab13-mail.md`.
 
 ## Konfiguracja
 
@@ -160,6 +168,11 @@ Wszystkie sekrety i parametry środowiska trzymamy w `.env` (ignorowanym przez G
 | `DB_*` | wewnętrzne dane połączenia PHP → PostgreSQL; ustawiane w `docker-compose.yaml` |
 | `PGADMIN_*` | dane logowania pgAdmin |
 | `MAILPIT_PORT` | port panelu Mailpit |
+| `MAIL_HOST` | host SMTP w sieci Dockera (domyślnie `mailpit`) |
+| `MAIL_PORT` | port SMTP (domyślnie `1025`; panel to `8025`) |
+| `MAIL_FROM` | adres nadawcy wiadomości |
+| `MAIL_FROM_NAME` | nazwa nadawcy w nagłówku `From` |
+| `MAIL_TIMEOUT` | timeout połączenia SMTP w sekundach (domyślnie `10`) |
 | `APP_FORCE_HTTPS` | `1` wymusza HTTPS w produkcji (domyślnie `0` lokalnie) |
 | `TRUST_PROXY` | `1` tylko za zaufanym reverse proxy (`X-Forwarded-Proto`, `X-Forwarded-For`) |
 | `SESSION_SAMESITE` | `Lax` (domyślnie), `Strict` lub `None` (None wymaga HTTPS) |
