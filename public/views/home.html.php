@@ -44,7 +44,7 @@
         </div>
 
         <?php if ($heroTutor !== null): ?>
-            <aside class="hero-card" aria-label="Przykładowy profil korepetytora">
+            <div class="hero-card" role="group" aria-label="Przykładowy profil korepetytora">
                 <div class="hero-card__top">
                     <p class="avatar avatar--online" aria-hidden="true"><?= $this->e($heroTutor->initials) ?></p>
                     <div class="hero-card__identity">
@@ -72,7 +72,7 @@
                 <a class="hero-card__link" href="/tutors/<?= $heroTutor->id ?>">
                     Zobacz profil <span aria-hidden="true">→</span>
                 </a>
-            </aside>
+            </div>
         <?php endif; ?>
     </section>
 

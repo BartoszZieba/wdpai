@@ -78,6 +78,7 @@ try {
     // Panel administratora i chronione API użytkowników (Lab 11).
     $routing->get('/admin/users', AdminController::class, 'users');
     $routing->get('/api/users', UserApiController::class, 'index');
+    $routing->post('/api/users', UserApiController::class, 'store');
     $routing->patch('/api/users/{id}/block', UserApiController::class, 'block');
     $routing->delete('/api/users/{id}', UserApiController::class, 'delete');
 
