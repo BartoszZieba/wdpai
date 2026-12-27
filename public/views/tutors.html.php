@@ -71,6 +71,7 @@
             <a class="button button--primary" href="/tutors">Wyczyść filtry</a>
         </section>
     <?php else: ?>
+        <h2 class="visually-hidden">Lista korepetytorów</h2>
         <ul class="tutor-grid">
             <?php foreach ($tutors as $tutor): ?>
                 <li>

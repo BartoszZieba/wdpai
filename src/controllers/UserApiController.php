@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Exceptions\EmailAlreadyExistsException;
 use App\Repository\UserRepository;
 use App\Support\Auth;
 use App\Support\Session;
+use App\Validation\AuthValidator;
 use JsonException;
 
 /**
@@ -23,6 +25,47 @@ final class UserApiController extends AppController
         $this->requireAdminApi();
 
         $this->json(['data' => $this->users->findAllForAdmin()]);
+    }
+
+    public function store(): void
+    {
+        $this->requireAdminApi();
+        $this->requireCsrfApi();
+
+        $validator = new AuthValidator();
+        $data = $validator->normalizeCreateUser($this->readJsonBody());
+        $errors = $validator->validateCreateUser($data);
+
+        if ($errors !== []) {
+            $this->json([
+                'error' => implode(' ', $errors),
+                'errors' => $errors,
+            ], 422);
+        }
+
+        try {
+            $user = $this->users->create(
+                $data['name'],
+                $data['email'],
+                password_hash($data['password'], PASSWORD_DEFAULT),
+                $data['role'],
+            );
+        } catch (EmailAlreadyExistsException $exception) {
+            $this->json([
+                'error' => $exception->getMessage(),
+                'errors' => ['email' => $exception->getMessage()],
+            ], 422);
+        }
+
+        $this->json([
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'isBlocked' => $user->isBlocked,
+            ],
+        ], 201);
     }
 
     public function block(int $id): void

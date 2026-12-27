@@ -10,6 +10,9 @@
     const list = panel.querySelector('[data-users-list]');
     const status = panel.querySelector('[data-users-status]');
     const refreshButton = panel.querySelector('[data-users-refresh]');
+    const createForm = panel.querySelector('[data-user-create]');
+    const createFeedback = panel.querySelector('[data-user-create-feedback]');
+    const createSubmit = panel.querySelector('[data-user-create-submit]');
 
     if (!(list instanceof HTMLElement) || !(status instanceof HTMLElement)) {
         return;
@@ -50,6 +53,38 @@
     function setStatus(message, tone = 'info') {
         status.textContent = message;
         status.dataset.tone = tone;
+    }
+
+    function setCreateFeedback(message, tone = 'info') {
+        if (!(createFeedback instanceof HTMLElement)) {
+            return;
+        }
+
+        createFeedback.textContent = message;
+        createFeedback.dataset.tone = tone;
+    }
+
+    function clearCreateErrors() {
+        if (!(createForm instanceof HTMLFormElement)) {
+            return;
+        }
+
+        createForm.querySelectorAll('[aria-invalid]').forEach((field) => {
+            field.removeAttribute('aria-invalid');
+        });
+    }
+
+    function markCreateErrors(errors) {
+        if (!(createForm instanceof HTMLFormElement) || !errors || typeof errors !== 'object') {
+            return;
+        }
+
+        Object.keys(errors).forEach((name) => {
+            const field = createForm.elements.namedItem(name);
+            if (field instanceof HTMLElement) {
+                field.setAttribute('aria-invalid', 'true');
+            }
+        });
     }
 
     function usersLabel(count) {
@@ -206,7 +241,9 @@
             const message = payload && typeof payload.error === 'string'
                 ? payload.error
                 : `Serwer zwrócił błąd (${response.status}).`;
-            throw new Error(message);
+            const error = new Error(message);
+            error.errors = payload?.errors;
+            throw error;
         }
 
         return payload;
@@ -305,6 +342,59 @@
             setBusy(row, false);
             button.focus();
         }
+    }
+
+    async function createUser() {
+        if (!(createForm instanceof HTMLFormElement) || !(createSubmit instanceof HTMLButtonElement)) {
+            return;
+        }
+
+        const formData = new FormData(createForm);
+        const payload = Object.fromEntries(formData.entries());
+
+        clearCreateErrors();
+        createSubmit.disabled = true;
+        setCreateFeedback('Tworzenie konta…');
+
+        try {
+            const response = await apiRequest(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken,
+                },
+                body: JSON.stringify(payload),
+            });
+            const user = response?.data;
+
+            if (user && typeof user.name === 'string') {
+                const empty = list.querySelector('.admin-users__empty');
+                if (empty) {
+                    empty.remove();
+                }
+
+                list.append(createRow(user));
+                createForm.reset();
+                setCreateFeedback(`Konto ${user.name} zostało utworzone.`, 'success');
+                setStatus('Dodano nowe konto.', 'success');
+            } else {
+                setCreateFeedback('Konto zostało utworzone, ale odpowiedź serwera była niepełna.', 'error');
+            }
+        } catch (error) {
+            const message = errorMessage(error);
+            markCreateErrors(error instanceof Error ? error.errors : null);
+            setCreateFeedback(message, 'error');
+            createFeedback?.focus();
+        } finally {
+            createSubmit.disabled = false;
+        }
+    }
+
+    if (createForm instanceof HTMLFormElement) {
+        createForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            createUser();
+        });
     }
 
     list.addEventListener('click', (event) => {

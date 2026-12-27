@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-28: **Lab 1–14 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13 — Mailpit — na branchu `feature/lab13-mail`, Lab 14 — produkcyjny compose z Caddy — na branchu `feature/lab14-deploy`). **Lab 15: audyt 36 kryteriów gotowy — 29,0/36 (4,0) teraz, 29,5/36 (4,5) po merge'u Lab 13/14**; szczegóły: `16-lab15-evaluation.md`.
+Stan na 2026-12-28: **Lab 1–14 gotowe i zmergowane do `main`** (Lab 12 — PR #16, Lab 13 — PR #18, Lab 14 — PR #19, `53cf78f`). **Lab 15: audyt 36 kryteriów — 30,5/36 (84,7%, 4,5)** po dodaniu Fetch POST i raportu WCAG na branchu `feature/lab15-polish`; szczegóły: `16-lab15-evaluation.md` i `17-wcag-audit.md`.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -28,7 +28,7 @@ Stan na 2026-12-28: **Lab 1–14 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13
 | 8 | OOP, modele, repozytoria, CRUD, mapowanie | 5, 10, 26, 28, 29 | kluczowy lab dla warunku koniecznego |
 | 9 | Auth, sesja, role, uprawnienia, logout | 20, 21, 22, 23, 24 | pełny przepływ konta; autoryzacja rolami w panelach do Lab 10+ |
 | 10 | JavaScript: DOM, zdarzenia, walidacja | 14 | trzeba podzielić kod na moduły |
-| 11 | Fetch API / AJAX | 15 | panel admina + `/api/users`, `PATCH /block`, `DELETE` |
+| 11 | Fetch API / AJAX | 15 | panel admina + `/api/users` GET/POST, `PATCH /block`, `DELETE` |
 | 12 | Security Bingo, CSRF, XSS, SQLi, sesje | 27 | obowiązkowa tabela dowodów w README |
 | 13 | Upload, Mailpit, CRON, streaming, mapy, `.env` | 32, 33, 34, 35 | treść Lab 13 = tylko Mailpit (zrobione); CRON i upload dołożymy |
 | 14 | Testy, WCAG, tłumaczenia, dokumentacja, eksport DB, deploy | 1, 12, 19, 30, 31, 36 | treść Lab 14 = deploy (zrobione lokalnie); resztę dołożymy |
@@ -67,11 +67,11 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 12 | Eksport `.sql` | ✅ | `database/001_schema.sql` + `002_seed.sql` |
 | 13 | PHP | ✅ | typy, `strict_types`, brak warningów |
 | 14 | JavaScript | ✅ | `forms.js`: DOM, zdarzenia, walidacja; `themes.js`/`nav.js`/`users.js` |
-| 15 | Fetch API | ✅ | `public/js/users.js` + chronione endpointy `/api/users` (Lab 11) |
-| 16 | Design | 🟡 | CSS gotowy na `feature/lab3-css`; czeka na merge |
-| 17 | Responsywność | 🟡 | 360/390/768/1280 bez poziomego scrolla; czeka na merge |
-| 18 | Dark/light | 🟡 | przełącznik + system + `localStorage`; do potwierdzenia w audycie WCAG |
-| 19 | WCAG | ❌ | brak raportu |
+| 15 | Fetch API | ✅ | `public/js/users.js` + chronione endpointy `/api/users` GET/POST, `PATCH /block`, `DELETE` (Lab 11 + Lab 15) |
+| 16 | Design | ✅ | spójny system CSS (tokeny, Source Serif 4 + Inter, komponenty) |
+| 17 | Responsywność | ✅ | 320–1440 px bez poziomego scrolla, siatki i menu mobilne |
+| 18 | Dark/light | ✅ | przełącznik + system + `localStorage`, paleta ciemna i jasna |
+| 19 | WCAG | ✅ | raport `17-wcag-audit.md`: Lighthouse 100/100, axe 0 naruszeń |
 | 20 | Logowanie | ✅ | e-mail + hasło, `password_verify`, generyczny błąd |
 | 21 | Sesja | ✅ | `session_regenerate_id(true)`, HttpOnly/SameSite, dane tylko po stronie serwera |
 | 22 | Uprawnienia | 🟡 | chronione `/dashboard`, `/booking`, `/booking/success`, `/admin/users` i `/api/users`; brak paneli korepetytora |
