@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu **Projektowanie Aplikacji Internetowych (WDPAI
 
 Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematyki. Pozwala filtrować profile po poziomie i dziale, sprawdzić opinie, zarezerwować termin i zarządzać lekcjami w panelu ucznia.
 
-> Etap Lab 14: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API. Przygotowano osobny konfig produkcyjny z Caddy (automatyczny HTTPS), nginx, PHP-FPM i PostgreSQL.
+> Etap Lab 15: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API. Przygotowano osobny konfig produkcyjny z Caddy (automatyczny HTTPS), nginx, PHP-FPM i PostgreSQL.
 
 ## Funkcje
 
@@ -20,8 +20,9 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | E-mail powitalny | Po rejestracji `MailService` wysyła wiadomość przez SMTP `mailpit:1025`; błąd poczty nie cofa konta |
 | Bezpieczeństwo | Security Bingo: prepared statements, escaping, CSP, rate limiting (3 próby / 15 min), bezpieczne cookies, HTTPS w produkcji |
 | Walidacja JS | Komunikaty przy polach, podsumowanie błędów, licznik notatki i podgląd terminu (`public/js/forms.js`) |
-| Panel administratora | Lista kont, blokowanie/odblokowanie i usuwanie przez Fetch API (`/admin/users`) |
-| API JSON | Chronione endpointy `GET /api/users`, `PATCH /api/users/{id}/block`, `DELETE /api/users/{id}` |
+| Panel administratora | Lista kont, tworzenie konta, blokowanie/odblokowanie i usuwanie przez Fetch API (`/admin/users`) |
+| API JSON | Chronione endpointy `GET /api/users`, `POST /api/users`, `PATCH /api/users/{id}/block`, `DELETE /api/users/{id}` |
+| Dostępność | Raport WCAG: Lighthouse 100/100 i axe-core 0 naruszeń; szczegóły w `docs/project/17-wcag-audit.md` |
 | Motyw | Przełącznik light/dark w nagłówku, zapamiętywany w `localStorage` |
 | Nawigacja mobilna | Hamburger, panel pełnoekranowy, obsługa `Escape` i fokusu |
 | Druk | Osobny widok `@media print` bez nawigacji i formularzy |
@@ -184,6 +185,7 @@ Relacje wynikają z kluczy obcych w `database/001_schema.sql`: usunięcie użytk
 | POST | `/logout` | `SecurityController::logout` |
 | GET | `/admin/users` | `AdminController::users` (tylko admin) |
 | GET | `/api/users` | `UserApiController::index` (JSON, tylko admin) |
+| POST | `/api/users` | `UserApiController::store` (JSON + CSRF, tylko admin) |
 | PATCH | `/api/users/{id}/block` | `UserApiController::block` (JSON + CSRF, tylko admin) |
 | DELETE | `/api/users/{id}` | `UserApiController::delete` (204 + CSRF, tylko admin) |
 | — | nieznany adres | `DefaultController::notFound` + HTTP 404 |
@@ -325,14 +327,19 @@ Panel `/admin/users` jest dostępny tylko dla administratora i pobiera dane asyn
 | Metoda | Endpoint | Sukces | Zasady |
 |---|---|---|---|
 | GET | `/api/users` | 200 `{"data":[...]}` | tylko admin |
+| POST | `/api/users` | 201 `{"data":{...}}` | admin + `X-CSRF-Token`; body `{"name","email","role","password","password_confirm"}` |
 | PATCH | `/api/users/{id}/block` | 200 `{"data":{"id","isBlocked"}}` | admin + `X-CSRF-Token`; body `{"isBlocked": true\|false}` |
 | DELETE | `/api/users/{id}` | 204 bez treści | admin + `X-CSRF-Token` |
 
-Błędy: 400 zły JSON, 403 brak sesji/roli/CSRF, 404 brak konta, 422 niepoprawne `isBlocked` lub próba zablokowania/usunięcia własnego konta. Zablokowane konto nie może się zalogować („Konto jest zablokowane.”). Publiczna rejestracja ignoruje rolę spoza whitelisty `student`/`tutor` (np. `role=admin` tworzy konto ucznia).
+Błędy: 400 zły JSON, 403 brak sesji/roli/CSRF, 404 brak konta, 422 niepoprawne dane (np. za słabe hasło, duplikat e-maila, zły `isBlocked`) lub próba zablokowania/usunięcia własnego konta. Zablokowane konto nie może się zalogować („Konto jest zablokowane.”). Publiczna rejestracja ignoruje rolę spoza whitelisty `student`/`tutor` (np. `role=admin` tworzy konto ucznia); formularz administracyjny pozwala utworzyć konto `student` lub `tutor`.
 
-Testy: 35/35 sprawdzeń HTTP API (uprawnienia, CSRF, blokowanie, odblokowanie, walidacja, usuwanie, 204/404/422) oraz test UI w Chromium (blokada/odblokowanie, błąd API, usuwanie z potwierdzeniem, 390 px bez poziomego scrolla). Szczegóły: `docs/project/12-lab11-fetch.md`; Lab 10: `docs/project/11-lab10-javascript.md`.
+Testy: 35/35 sprawdzeń HTTP API (uprawnienia, CSRF, blokowanie, odblokowanie, walidacja, usuwanie, 204/404/422), testy POST `/api/users` (201, 422 dla duplikatu i błędnych danych) oraz test UI w Chromium (formularz „Dodaj konto” z walidacją, blokada/odblokowanie, błąd API, usuwanie z potwierdzeniem, 390 px bez poziomego scrolla). Szczegóły: `docs/project/12-lab11-fetch.md`; Lab 10: `docs/project/11-lab10-javascript.md`.
 
 Widoki są renderowane serwerowo w PHP; stylowanie znajduje się w `public/css/tokens.css`, `public/css/style.css` i `public/css/users.css`, motyw obsługuje `public/js/themes.js`, menu `public/js/nav.js`, walidację `public/js/forms.js`, a panel admina `public/js/users.js`.
+
+## Dostępność (WCAG)
+
+Raport z audytu dostępności znajduje się w `docs/project/17-wcag-audit.md`. Lighthouse 13.9.1 (kategoria accessibility) uzyskał 100/100 dla `/`, `/tutors`, `/tutors/1`, `/login`, `/register` i `/booking`; axe-core 4.11.0 nie zgłasza naruszeń również na chronionym `/admin/users`. Zrzuty ekranu i opis napraw (kolejność nagłówków, landmarki, formularz Fetch POST) są w raporcie oraz w `docs/project/wcag/`.
 
 ## Motyw light/dark
 
