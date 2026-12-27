@@ -80,6 +80,92 @@ docker compose -f compose.production.yaml --env-file .env.production -p wdpai-pr
 
 Na VPS: `cp .env.production.example .env`, uzupełnij domenę i hasło, a następnie `docker compose -f compose.production.yaml up -d --build`. Pełna instrukcja (VPS, SSH, UFW, DNS, aktualizacje, testy lokalne): `docs/project/15-lab14-deploy.md`. Publiczny URL nie jest jeszcze dostępny — konfiguracja została przetestowana lokalnie.
 
+## Diagram ERD
+
+```mermaid
+erDiagram
+    USERS ||--o{ BOOKINGS : "składa"
+    TUTORS ||--o{ BOOKINGS : "otrzymuje"
+    TUTORS ||--o{ TUTOR_SLOTS : "udostępnia"
+    TUTORS ||--o{ TUTOR_REVIEWS : "ma"
+    TUTORS ||--o{ TUTOR_TOPICS : "uczy"
+    TOPICS ||--o{ TUTOR_TOPICS : "dotyczy"
+
+    USERS {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password_hash
+        varchar role "student | tutor | admin"
+        boolean is_blocked
+        timestamptz created_at
+    }
+
+    LOGIN_ATTEMPTS {
+        bigint id PK
+        varchar email
+        varchar ip_address
+        boolean success
+        timestamptz attempted_at
+    }
+
+    TUTORS {
+        bigint id PK
+        varchar name
+        varchar headline
+        varchar level
+        integer price
+        numeric rating
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    TOPICS {
+        bigint id PK
+        varchar name UK
+    }
+
+    TUTOR_TOPICS {
+        bigint tutor_id PK, FK
+        bigint topic_id PK, FK
+        integer sort_order
+    }
+
+    TUTOR_SLOTS {
+        bigint id PK
+        bigint tutor_id FK
+        varchar label
+        integer sort_order
+        boolean is_available
+    }
+
+    TUTOR_REVIEWS {
+        bigint id PK
+        bigint tutor_id FK
+        varchar author
+        numeric rating
+        text comment
+        boolean is_visible
+    }
+
+    BOOKINGS {
+        varchar id PK
+        bigint user_id FK "nullable, ON DELETE SET NULL"
+        bigint tutor_id FK
+        varchar topic
+        integer price
+        varchar slot
+        varchar student_name
+        varchar email
+        text note
+        varchar status
+        timestamptz created_at
+    }
+```
+
+Relacje wynikają z kluczy obcych w `database/001_schema.sql`: usunięcie użytkownika zostawia rezerwację z `user_id = NULL`, usunięcie korepetytora jest blokowane przez rezerwacje (`RESTRICT`), a jego sloty, opinie i przypisania tematów są usuwane kaskadowo. `login_attempts` jest niezależną tabelą audytową (powiązanie z e-mailem logiczne, bez FK).
+
 ## Routing
 
 | Metoda | Ścieżka | Kontroler |
@@ -153,6 +239,7 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
 │   ├── css/tokens.css     # zmienne: kolory, typografia, odstępy, promienie
 │   ├── css/style.css      # komponenty, widoki, RWD, druk, motyw ciemny
 │   ├── css/users.css      # panel administratora i lista użytkowników
+│   ├── js/theme-init.js   # ustawia motyw w <head> przed pierwszym renderowaniem
 │   ├── js/themes.js       # przełącznik light/dark + localStorage
 │   ├── js/forms.js        # walidacja formularzy, licznik, wybrany termin
 │   ├── js/users.js        # Fetch API: lista, blokowanie, usuwanie kont
@@ -249,7 +336,7 @@ Widoki są renderowane serwerowo w PHP; stylowanie znajduje się w `public/css/t
 
 ## Motyw light/dark
 
-Domyślnie strona korzysta z ustawienia systemowego (`prefers-color-scheme`). Kliknięcie przycisku w nagłówku zapisuje wybór w `localStorage` pod kluczem `maturakorki-theme`; kolejne wejścia go respektują. Motyw jest ustawiany jeszcze w `<head>`, przed renderowaniem body, żeby uniknąć mignięcia jasnej strony.
+Domyślnie strona korzysta z ustawienia systemowego (`prefers-color-scheme`). Kliknięcie przycisku w nagłówku zapisuje wybór w `localStorage` pod kluczem `maturakorki-theme`; kolejne wejścia go respektują. Blokujący skrypt ``/js/theme-init.js`` jest ładowany w `<head>` przed stylami i ustawia `data-theme` na `<html>` jeszcze przed pierwszym renderowaniem, żeby uniknąć mignięcia jasnej strony (FOUC).
 
 ## Autorzy
 

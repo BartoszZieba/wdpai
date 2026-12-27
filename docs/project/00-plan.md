@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-24: **Lab 1–14 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13 — Mailpit — na branchu `feature/lab13-mail`, Lab 14 — produkcyjny compose z Caddy — na branchu `feature/lab14-deploy`), Lab 15 przed nami. To nadal etap pośredni — formalna ocena 36 kryteriów będzie możliwa po Lab 15.
+Stan na 2026-12-28: **Lab 1–14 gotowe** (Lab 12 zmergowany jako PR #16; Lab 13 — Mailpit — na branchu `feature/lab13-mail`, Lab 14 — produkcyjny compose z Caddy — na branchu `feature/lab14-deploy`). **Lab 15: audyt 36 kryteriów gotowy — 29,0/36 (4,0) teraz, 29,5/36 (4,5) po merge'u Lab 13/14**; szczegóły: `16-lab15-evaluation.md`.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
