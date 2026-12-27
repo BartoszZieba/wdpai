@@ -18,6 +18,7 @@
 | `13-lab12-security.md` | Lab 12: Security Bingo, rate limiting, CSP, bezpieczne sesje, HTTPS, testy bezpieczeństwa |
 | `14-lab13-mail.md` | Lab 13: Mailpit, MailService, e-mail powitalny, obsługa awarii SMTP |
 | `15-lab14-deploy.md` | Lab 14: deploy produkcyjny Caddy + nginx + PHP-FPM + PostgreSQL, test lokalny, kroki VPS |
+| `16-lab15-evaluation.md` | Lab 15: audyt 36 kryteriów, punktacja, test clean-clone, plan podniesienia oceny |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
@@ -39,4 +40,5 @@
 - Lab 12 (Security Bingo, CSRF, XSS, SQLi, rate limiting, bezpieczne sesje, HTTPS): gotowe i zmergowane,
 - Lab 13 (Mailpit, e-mail powitalny, obsługa awarii SMTP): gotowe,
 - Lab 14 (produkcyjny compose z Caddy, HTTPS, nginx, PHP-FPM i PostgreSQL): gotowe i przetestowane lokalnie na `https://localhost`,
-- następny krok: publiczny deploy/VPS + link w README, potem Lab 15 i audyt 36 kryteriów.
+- Lab 15: audyt 36 kryteriów gotowy w `16-lab15-evaluation.md` — 29,0/36 (4,0) teraz, 29,5/36 (4,5) po merge'u Lab 13/14,
+- następny krok: merge Lab 13/14 do `main`, publiczny deploy/VPS + link w README, raport WCAG, testy, tłumaczenia, CRON i upload.
