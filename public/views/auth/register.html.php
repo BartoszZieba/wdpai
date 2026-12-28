@@ -3,35 +3,35 @@ $errors = isset($errors) && is_array($errors) ? $errors : [];
 $name = isset($name) && is_string($name) ? $name : '';
 $email = isset($email) && is_string($email) ? $email : '';
 $role = isset($role) && is_string($role) ? $role : 'student';
-$roles = isset($roles) && is_array($roles) ? $roles : ['student' => 'Uczeń', 'tutor' => 'Korepetytor'];
+$roles = isset($roles) && is_array($roles) ? $roles : ['student' => 'register.role.student', 'tutor' => 'register.role.tutor'];
 $consent = isset($consent) && $consent === true;
 $notice = isset($notice) && is_string($notice) ? $notice : null;
 $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
 $hasErrors = $errors !== [];
-$roleDescriptions = [
-    'student' => 'Rezerwuję korepetycje i zarządzam swoimi lekcjami.',
-    'tutor' => 'Chcę przyjmować zgłoszenia. Profil zatwierdza administrator.',
+$roleDescriptionKeys = [
+    'student' => 'register.role_desc.student',
+    'tutor' => 'register.role_desc.tutor',
 ];
 ?>
 <main class="auth-page">
     <div class="auth-shell">
         <section class="auth-card" aria-labelledby="register-title">
-            <p class="eyebrow">Nowe konto</p>
-            <h1 id="register-title">Załóż konto</h1>
+            <p class="eyebrow"><?= $this->e($this->t('register.eyebrow')) ?></p>
+            <h1 id="register-title"><?= $this->e($this->t('register.title')) ?></h1>
             <p class="auth-card__intro">
-                Dołącz jako uczeń albo korepetytor. Zaczynasz od jednego konta i jednej roli.
+                <?= $this->e($this->t('register.intro')) ?>
             </p>
 
             <?php if ($notice !== null): ?>
                 <div class="auth-notice" role="status">
-                    <strong>Gotowe.</strong>
+                    <strong><?= $this->e($this->t('register.notice_ready')) ?></strong>
                     <?= $this->e($notice) ?>
                 </div>
             <?php endif; ?>
 
             <?php if ($hasErrors): ?>
                 <div class="form-alert" id="register-errors" role="alert" tabindex="-1">
-                    <h2>Nie udało się utworzyć konta</h2>
+                    <h2><?= $this->e($this->t('register.error_title')) ?></h2>
                     <ul>
                         <?php foreach ($errors as $message): ?>
                             <li><?= $this->e((string) $message) ?></li>
@@ -51,7 +51,7 @@ $roleDescriptions = [
                 <input type="hidden" name="csrf_token" value="<?= $this->e($csrfToken) ?>">
 
                 <div class="field">
-                    <label for="register-name">Imię i nazwisko</label>
+                    <label for="register-name"><?= $this->e($this->t('register.name')) ?></label>
                     <input
                         type="text"
                         id="register-name"
@@ -69,7 +69,7 @@ $roleDescriptions = [
                 </div>
 
                 <div class="field">
-                    <label for="register-email">Adres e-mail</label>
+                    <label for="register-email"><?= $this->e($this->t('register.email')) ?></label>
                     <input
                         type="email"
                         id="register-email"
@@ -88,7 +88,7 @@ $roleDescriptions = [
 
                 <div class="auth-form__row">
                     <div class="field">
-                        <label for="register-password">Hasło</label>
+                        <label for="register-password"><?= $this->e($this->t('register.password')) ?></label>
                         <input
                             type="password"
                             id="register-password"
@@ -102,12 +102,12 @@ $roleDescriptions = [
                         <?php if (isset($errors['password'])): ?>
                             <p class="field-error" id="register-password-error"><?= $this->e($errors['password']) ?></p>
                         <?php else: ?>
-                            <p class="field-hint">8–72 znaki, wielka i mała litera, cyfra oraz znak specjalny.</p>
+                            <p class="field-hint"><?= $this->e($this->t('register.password_hint')) ?></p>
                         <?php endif; ?>
                     </div>
 
                     <div class="field">
-                        <label for="register-password-confirm">Powtórz hasło</label>
+                        <label for="register-password-confirm"><?= $this->e($this->t('register.password_confirm')) ?></label>
                         <input
                             type="password"
                             id="register-password-confirm"
@@ -125,8 +125,8 @@ $roleDescriptions = [
                 </div>
 
                 <fieldset class="auth-roles" <?= isset($errors['role']) ? 'aria-describedby="register-role-error"' : '' ?>>
-                    <legend>Chcę założyć konto jako</legend>
-                    <?php foreach ($roles as $value => $label): ?>
+                    <legend><?= $this->e($this->t('register.role_legend')) ?></legend>
+                    <?php foreach ($roles as $value => $labelKey): ?>
                         <label class="role-option" for="role-<?= $this->e((string) $value) ?>">
                             <input
                                 type="radio"
@@ -137,8 +137,8 @@ $roleDescriptions = [
                                 required
                             >
                             <span>
-                                <strong><?= $this->e((string) $label) ?></strong>
-                                <small><?= $this->e($roleDescriptions[$value] ?? '') ?></small>
+                                <strong><?= $this->e($this->t((string) $labelKey)) ?></strong>
+                                <small><?= $this->e($this->t($roleDescriptionKeys[$value] ?? '')) ?></small>
                             </span>
                         </label>
                     <?php endforeach; ?>
@@ -158,7 +158,7 @@ $roleDescriptions = [
                         <?= isset($errors['consent']) ? 'aria-invalid="true" aria-describedby="register-consent-error"' : '' ?>
                     >
                     <label for="register-consent">
-                        Akceptuję regulamin i politykę prywatności oraz zgadzam się na kontakt w sprawie lekcji.
+                        <?= $this->e($this->t('register.consent')) ?>
                     </label>
                 </div>
                 <?php if (isset($errors['consent'])): ?>
@@ -166,33 +166,33 @@ $roleDescriptions = [
                 <?php endif; ?>
 
                 <button class="button button--primary auth-form__submit" type="submit">
-                    Utwórz konto
+                    <?= $this->e($this->t('register.submit')) ?>
                 </button>
             </form>
 
             <p class="auth-switch">
-                Masz już konto?
-                <a href="/login">Zaloguj się</a>
+                <?= $this->e($this->t('register.have_account')) ?>
+                <a href="/login"><?= $this->e($this->t('register.login_link')) ?></a>
             </p>
 
             <p class="auth-stage-note">
-                Po utworzeniu konta zaloguj się swoim adresem e-mail i hasłem. Hasło jest zapisywane wyłącznie jako hash.
+                <?= $this->e($this->t('register.stage_note')) ?>
             </p>
         </section>
 
         <aside class="auth-aside" aria-labelledby="register-aside-title">
             <p class="eyebrow">MaturaKorki</p>
-            <h2 id="register-aside-title">Ucz się z kimś, kto zna Twój dział.</h2>
+            <h2 id="register-aside-title"><?= $this->e($this->t('register.aside_title')) ?></h2>
             <p>
-                Wybierz poziom i temat, porównaj profile, a potem zarezerwuj wolny termin online.
+                <?= $this->e($this->t('register.aside_text')) ?>
             </p>
             <ul class="auth-benefits">
-                <li>Profile korepetytorów zatwierdzane przez admina.</li>
-                <li>Opinie tylko po zakończonej lekcji.</li>
-                <li>Jedna rola na koncie — bez mieszania uczniów i korepetytorów.</li>
+                <li><?= $this->e($this->t('register.benefit.1')) ?></li>
+                <li><?= $this->e($this->t('register.benefit.2')) ?></li>
+                <li><?= $this->e($this->t('register.benefit.3')) ?></li>
             </ul>
             <p class="auth-aside__note">
-                Chcesz uczyć? <a href="/register?role=tutor">Załóż profil korepetytora</a>.
+                <?= $this->e($this->t('register.aside_note')) ?> <a href="/register?role=tutor"><?= $this->e($this->t('register.aside_link')) ?></a>.
             </p>
         </aside>
     </div>

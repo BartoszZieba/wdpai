@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Validation;
 
 use App\Models\Tutor;
+use App\Support\Translator;
 
 /**
  * Walidacja danych formularza rezerwacji.
@@ -38,31 +39,31 @@ final class BookingValidator
         $errors = [];
 
         if ($data['name'] === '') {
-            $errors['name'] = 'Podaj imię i nazwisko.';
+            $errors['name'] = Translator::t('validation.name_required');
         } elseif ($this->length($data['name']) < 3 || $this->length($data['name']) > 80) {
-            $errors['name'] = 'Imię i nazwisko musi mieć od 3 do 80 znaków.';
+            $errors['name'] = Translator::t('validation.name_length');
         }
 
         if ($data['email'] === '') {
-            $errors['email'] = 'Podaj adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_required');
         } elseif ($this->length($data['email']) > 120 || filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'Podaj poprawny adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_invalid');
         }
 
         $availableSlots = $tutor->slots;
 
         if ($data['slot'] === '') {
-            $errors['slot'] = 'Wybierz termin lekcji.';
+            $errors['slot'] = Translator::t('validation.slot_required');
         } elseif (!is_array($availableSlots) || !in_array($data['slot'], $availableSlots, true)) {
-            $errors['slot'] = 'Wybierz termin z listy dostępnych godzin.';
+            $errors['slot'] = Translator::t('validation.slot_invalid');
         }
 
         if ($this->length($data['note']) > 300) {
-            $errors['note'] = 'Notatka może mieć maksymalnie 300 znaków.';
+            $errors['note'] = Translator::t('validation.note_max');
         }
 
         if ($data['consent'] !== '1') {
-            $errors['consent'] = 'Zaakceptuj zasady rezerwacji.';
+            $errors['consent'] = Translator::t('validation.booking_consent');
         }
 
         return $errors;

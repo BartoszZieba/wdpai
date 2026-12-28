@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    const t = (key, params) => (window.MK && typeof window.MK.t === 'function' ? window.MK.t(key, params) : key);
+
     const STORAGE_KEY = 'maturakorki-theme';
     const root = document.documentElement;
     const media = window.matchMedia
@@ -26,7 +28,7 @@
 
     function updateControls() {
         const isDark = currentTheme() === 'dark';
-        const label = isDark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny';
+        const label = isDark ? t('theme.toggle_light') : t('theme.toggle_dark');
 
         document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
             button.setAttribute('aria-pressed', String(isDark));

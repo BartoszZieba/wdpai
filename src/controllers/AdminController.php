@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Support\Auth;
+use App\Support\Translator;
 
 final class AdminController extends AppController
 {
@@ -13,7 +14,7 @@ final class AdminController extends AppController
         if (!Auth::isAdmin()) {
             http_response_code(403);
             $this->render('forbidden', [
-                'pageTitle' => 'Brak dostępu — MaturaKorki',
+                'pageTitle' => Translator::t('meta.forbidden_title'),
                 'headerVariant' => Auth::check() ? 'app' : 'public',
                 'showBackToTop' => false,
             ]);
@@ -22,7 +23,7 @@ final class AdminController extends AppController
         }
 
         $this->render('admin-users', [
-            'pageTitle' => 'Użytkownicy — panel administratora',
+            'pageTitle' => Translator::t('meta.admin_users_title'),
             'headerVariant' => 'app',
             'stylesheets' => ['/css/users.css'],
             'scripts' => ['/js/users.js'],

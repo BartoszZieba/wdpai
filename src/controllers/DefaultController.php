@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Repository\TutorRepository;
+use App\Support\Translator;
 
 final class DefaultController extends AppController
 {
@@ -17,7 +18,7 @@ final class DefaultController extends AppController
         $allTutors = $this->tutors?->findAll() ?? [];
 
         $this->render('home', [
-            'pageTitle' => 'MaturaKorki — korepetycje z matematyki do matury',
+            'pageTitle' => Translator::t('meta.home_title'),
             'featuredTutors' => array_slice($allTutors, 0, 3),
             'levels' => ['Podstawa', 'Rozszerzenie'],
             'topics' => $this->tutors?->topics() ?? [],
@@ -27,7 +28,7 @@ final class DefaultController extends AppController
     public function notFound(): void
     {
         $this->render('not-found', [
-            'pageTitle' => 'Nie znaleziono strony — MaturaKorki',
+            'pageTitle' => Translator::t('meta.not_found_title'),
         ]);
     }
 
@@ -35,7 +36,7 @@ final class DefaultController extends AppController
     {
         http_response_code(500);
         $this->render('server-error', [
-            'pageTitle' => 'Błąd serwera — MaturaKorki',
+            'pageTitle' => Translator::t('meta.server_error_title'),
         ]);
     }
 }

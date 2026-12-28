@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Support\Translator;
 use RuntimeException;
 
 /**
@@ -39,31 +40,25 @@ final class MailService
         $this->timeout = $timeout ?? (int) self::environment('MAIL_TIMEOUT', '10');
 
         if ($this->port < 1 || $this->port > 65535) {
-            throw new RuntimeException('Nieprawidłowy port SMTP.');
+            throw new RuntimeException(Translator::t('mail.error_port'));
         }
 
         if ($this->timeout < 1) {
-            throw new RuntimeException('Nieprawidłowy timeout SMTP.');
+            throw new RuntimeException(Translator::t('mail.error_timeout'));
         }
 
         if (filter_var($this->from, FILTER_VALIDATE_EMAIL) === false) {
-            throw new RuntimeException('Nieprawidłowy adres nadawcy SMTP.');
+            throw new RuntimeException(Translator::t('mail.error_from'));
         }
     }
 
     public function sendWelcomeEmail(string $to, string $name): void
     {
         $safeName = trim(preg_replace('/[\r\n]+/', ' ', $name) ?? $name);
-        $displayName = $safeName !== '' ? $safeName : 'Maturzysto';
+        $displayName = $safeName !== '' ? $safeName : Translator::t('mail.default_name');
 
-        $subject = 'Witaj w MaturaKorki, ' . $displayName . '!';
-        $body = "Cześć {$displayName},\n\n"
-            . "dziękujemy za utworzenie konta w MaturaKorki.\n"
-            . "Teraz możesz przeglądać profile korepetytorów, sprawdzać opinie "
-            . "i rezerwować termin online.\n\n"
-            . "Jeśli to nie Ty zakładasz konto, zignoruj tę wiadomość.\n\n"
-            . "Pozdrawiamy,\n"
-            . "Zespół MaturaKorki\n";
+        $subject = Translator::t('mail.welcome_subject', ['name' => $displayName]);
+        $body = Translator::t('mail.welcome_body', ['name' => $displayName]);
 
         $this->send($to, $subject, $body);
     }
@@ -73,7 +68,7 @@ final class MailService
         $to = trim($to);
 
         if (filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
-            throw new RuntimeException('Nieprawidłowy adres odbiorcy SMTP.');
+            throw new RuntimeException(Translator::t('mail.error_to'));
         }
 
         $subject = trim(preg_replace('/[\r\n]+/', ' ', $subject) ?? $subject);
@@ -89,9 +84,10 @@ final class MailService
         );
 
         if ($socket === false) {
-            throw new RuntimeException(
-                "Połączenie SMTP nie powiodło się: {$errorMessage} ({$errorCode}).",
-            );
+            throw new RuntimeException(Translator::t('mail.error_connection', [
+                'message' => $errorMessage,
+                'code' => $errorCode,
+            ]));
         }
 
         stream_set_timeout($socket, $this->timeout);
@@ -143,7 +139,7 @@ final class MailService
             $written = fwrite($socket, substr($command, $offset));
 
             if ($written === false || $written === 0) {
-                throw new RuntimeException('Nie udało się wysłać polecenia SMTP.');
+                throw new RuntimeException(Translator::t('mail.error_command'));
             }
 
             $offset += $written;
@@ -163,7 +159,7 @@ final class MailService
             $line = fgets($socket, 512);
 
             if ($line === false) {
-                throw new RuntimeException('Serwer SMTP przerwał połączenie.');
+                throw new RuntimeException(Translator::t('mail.error_disconnected'));
             }
 
             $response .= $line;
@@ -172,9 +168,9 @@ final class MailService
         $code = (int) substr($line, 0, 3);
 
         if (!in_array($code, $expectedCodes, true)) {
-            throw new RuntimeException(
-                'Serwer SMTP odrzucił polecenie: ' . trim($response),
-            );
+            throw new RuntimeException(Translator::t('mail.error_rejected', [
+                'response' => trim($response),
+            ]));
         }
     }
 

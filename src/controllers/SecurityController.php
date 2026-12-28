@@ -11,18 +11,17 @@ use App\Service\MailService;
 use App\Support\Auth;
 use App\Support\Request;
 use App\Support\Session;
+use App\Support\Translator;
 use App\Validation\AuthValidator;
 
 final class SecurityController extends AppController
 {
     private const ROLES = [
-        'student' => 'Uczeń',
-        'tutor' => 'Korepetytor',
+        'student' => 'register.role.student',
+        'tutor' => 'register.role.tutor',
     ];
 
     private const DUMMY_PASSWORD_HASH = '$2y$10$pgWZlhJAtViOvXz4VavFculIUqsNYzterXKpXZuzkG9EzMW7dGUaq';
-
-    private const LOCKED_MESSAGE = 'Zbyt wiele nieudanych prób logowania. Odczekaj 15 minut i spróbuj ponownie.';
 
     public function __construct(
         private readonly UserRepository $users,
@@ -59,7 +58,7 @@ final class SecurityController extends AppController
         if (!Session::verifyCsrf($_POST['csrf_token'] ?? null)) {
             http_response_code(403);
             $this->renderLogin(
-                ['csrf' => 'Sesja wygasła. Odśwież stronę i spróbuj ponownie.'],
+                ['csrf' => Translator::t('login.csrf_error')],
                 $data['email'],
             );
 
@@ -81,7 +80,7 @@ final class SecurityController extends AppController
         if ($this->attempts->countRecentFailures($email, $ipAddress) >= LoginAttemptRepository::MAX_FAILURES) {
             http_response_code(429);
             $this->renderLogin(
-                ['login' => self::LOCKED_MESSAGE],
+                ['login' => $this->lockedMessage()],
                 $email,
                 null,
                 true,
@@ -105,7 +104,7 @@ final class SecurityController extends AppController
             $locked = $failures >= LoginAttemptRepository::MAX_FAILURES;
             http_response_code($locked ? 429 : 401);
             $this->renderLogin(
-                ['login' => $locked ? self::LOCKED_MESSAGE : 'Nieprawidłowy e-mail lub hasło.'],
+                ['login' => $locked ? $this->lockedMessage() : Translator::t('login.invalid')],
                 $email,
                 null,
                 $locked,
@@ -123,7 +122,7 @@ final class SecurityController extends AppController
             ));
             http_response_code(403);
             $this->renderLogin(
-                ['login' => 'Konto jest zablokowane.'],
+                ['login' => Translator::t('login.blocked')],
                 $email,
             );
 
@@ -155,7 +154,7 @@ final class SecurityController extends AppController
                 : 'student');
 
         $this->render('auth/register', [
-            'pageTitle' => 'Załóż konto — MaturaKorki',
+            'pageTitle' => Translator::t('meta.register_title'),
             'errors' => is_array($errors) ? $errors : [],
             'name' => is_array($old) && is_string($old['name'] ?? null) ? $old['name'] : '',
             'email' => is_array($old) && is_string($old['email'] ?? null) ? $old['email'] : '',
@@ -175,7 +174,7 @@ final class SecurityController extends AppController
         if (!Session::verifyCsrf($_POST['csrf_token'] ?? null)) {
             http_response_code(403);
             $this->renderRegister($data, [
-                'csrf' => 'Sesja wygasła. Odśwież stronę i spróbuj ponownie.',
+                'csrf' => Translator::t('login.csrf_error'),
             ]);
 
             return;
@@ -237,7 +236,7 @@ final class SecurityController extends AppController
     {
         if (!Session::verifyCsrf($_POST['csrf_token'] ?? null)) {
             http_response_code(403);
-            exit('Nieprawidłowy token CSRF.');
+            exit(Translator::t('error.csrf'));
         }
 
         Auth::logout();
@@ -254,7 +253,7 @@ final class SecurityController extends AppController
         bool $locked = false,
     ): void {
         $this->render('auth/login', [
-            'pageTitle' => 'Zaloguj się — MaturaKorki',
+            'pageTitle' => Translator::t('meta.login_title'),
             'errors' => $errors,
             'email' => $email,
             'notice' => $notice,
@@ -270,7 +269,7 @@ final class SecurityController extends AppController
     private function renderRegister(array $data, array $errors): void
     {
         $this->render('auth/register', [
-            'pageTitle' => 'Załóż konto — MaturaKorki',
+            'pageTitle' => Translator::t('meta.register_title'),
             'errors' => $errors,
             'name' => $data['name'],
             'email' => $data['email'],
@@ -295,6 +294,11 @@ final class SecurityController extends AppController
         ];
     }
 
+    private function lockedMessage(): string
+    {
+        return Translator::t('login.locked_message');
+    }
+
     private function loginNotice(): ?string
     {
         $notice = Session::pull('auth_notice');
@@ -307,14 +311,14 @@ final class SecurityController extends AppController
             $mailStatus = $_GET['mail'] ?? null;
 
             if ($mailStatus === 'failed') {
-                return 'Jeśli podany adres e-mail był dostępny, konto zostało utworzone, ale nie udało się wysłać wiadomości powitalnej. Spróbuj się zalogować.';
+                return Translator::t('login.registered_failed');
             }
 
-            return 'Jeśli podany adres e-mail był dostępny, konto zostało utworzone. Wysłaliśmy wiadomość powitalną. Spróbuj się zalogować.';
+            return Translator::t('login.registered_sent');
         }
 
         if (isset($_GET['logged_out'])) {
-            return 'Zostałeś wylogowany.';
+            return Translator::t('login.logged_out');
         }
 
         return null;

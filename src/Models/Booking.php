@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Translator;
+
 /**
  * Encja rezerwacji odtwarzana z tabeli bookings.
  */
@@ -27,14 +29,10 @@ final class Booking
 
     public function statusLabel(): string
     {
-        return match ($this->status) {
-            'pending' => 'Oczekuje na akceptację',
-            'accepted' => 'Zaakceptowana',
-            'completed' => 'Zakończona',
-            'cancelled' => 'Anulowana',
-            'declined' => 'Odrzucona',
-            default => $this->status,
-        };
+        $key = 'status.' . $this->status;
+        $label = Translator::t($key);
+
+        return $label === $key ? $this->status : $label;
     }
 
     public function canCancel(): bool

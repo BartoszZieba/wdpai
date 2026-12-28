@@ -1,8 +1,8 @@
 <main class="not-found">
-    <p class="eyebrow">Błąd 500</p>
-    <h1>Coś poszło nie tak</h1>
+    <p class="eyebrow"><?= $this->e($this->t('server_error.eyebrow')) ?></p>
+    <h1><?= $this->e($this->t('server_error.title')) ?></h1>
     <p>
-        Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę albo wróć na stronę główną.
+        <?= $this->e($this->t('server_error.text')) ?>
     </p>
-    <a class="button button--primary" href="/">Wróć na stronę główną</a>
+    <a class="button button--primary" href="/"><?= $this->e($this->t('common.back_home')) ?></a>
 </main>

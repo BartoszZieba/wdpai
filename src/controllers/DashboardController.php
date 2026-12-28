@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Models\Booking;
 use App\Repository\BookingRepository;
 use App\Support\Auth;
+use App\Support\Translator;
 
 final class DashboardController extends AppController
 {
@@ -45,7 +46,7 @@ final class DashboardController extends AppController
         };
 
         $this->render('dashboard', [
-            'pageTitle' => 'Moje lekcje — MaturaKorki',
+            'pageTitle' => Translator::t('meta.dashboard_title'),
             'headerVariant' => 'app',
             'footerVariant' => 'minimal',
             'showBackToTop' => false,

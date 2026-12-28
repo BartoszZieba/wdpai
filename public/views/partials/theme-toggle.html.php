@@ -2,9 +2,9 @@
     class="theme-toggle"
     type="button"
     data-theme-toggle
-    aria-label="Tryb ciemny"
+    aria-label="<?= $this->e($this->t('theme.toggle_dark')) ?>"
     aria-pressed="false"
-    title="Włącz tryb ciemny"
+    title="<?= $this->e($this->t('theme.toggle_dark')) ?>"
 >
     <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"></path>

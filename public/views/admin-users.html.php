@@ -4,14 +4,13 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
 <main class="admin-users-page">
     <div class="admin-users-page__head">
         <div>
-            <p class="eyebrow">Panel administratora</p>
-            <h1>Użytkownicy</h1>
+            <p class="eyebrow"><?= $this->e($this->t('admin.eyebrow')) ?></p>
+            <h1><?= $this->e($this->t('admin.title')) ?></h1>
             <p class="admin-users-page__lead">
-                Zarządzaj kontami uczniów, korepetytorów i administratorów. Blokada odcina logowanie,
-                a usunięcie konta jest nieodwracalne.
+                <?= $this->e($this->t('admin.lead')) ?>
             </p>
         </div>
-        <a class="button button--ghost" href="/">Wróć na stronę główną</a>
+        <a class="button button--ghost" href="/"><?= $this->e($this->t('admin.back')) ?></a>
     </div>
 
     <section
@@ -23,29 +22,28 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
     >
         <div class="admin-users__toolbar">
             <div>
-                <h2 id="users-list-title">Lista kont</h2>
+                <h2 id="users-list-title"><?= $this->e($this->t('admin.list_title')) ?></h2>
                 <p class="admin-users__status" data-users-status role="status" aria-live="polite">
-                    Ładowanie użytkowników…
+                    <?= $this->e($this->t('admin.loading')) ?>
                 </p>
             </div>
             <button class="button button--ghost" type="button" data-users-refresh>
-                Odśwież listę
+                <?= $this->e($this->t('admin.refresh')) ?>
             </button>
         </div>
 
         <div class="admin-users__create">
             <div class="admin-users__create-head">
-                <h3 id="create-user-title">Dodaj konto</h3>
+                <h3 id="create-user-title"><?= $this->e($this->t('admin.create_title')) ?></h3>
                 <p class="admin-users__hint">
-                    Konto jest aktywne od razu. Hasło musi mieć co najmniej 8 znaków, wielką i małą literę,
-                    cyfrę oraz znak specjalny.
+                    <?= $this->e($this->t('admin.create_hint')) ?>
                 </p>
             </div>
 
             <form class="user-create" data-user-create aria-labelledby="create-user-title">
                 <div class="user-create__grid">
                     <div class="field">
-                        <label for="create-user-name">Imię i nazwisko</label>
+                        <label for="create-user-name"><?= $this->e($this->t('admin.name')) ?></label>
                         <input
                             id="create-user-name"
                             name="name"
@@ -58,7 +56,7 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
                     </div>
 
                     <div class="field">
-                        <label for="create-user-email">Adres e-mail</label>
+                        <label for="create-user-email"><?= $this->e($this->t('admin.email')) ?></label>
                         <input
                             id="create-user-email"
                             name="email"
@@ -70,15 +68,15 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
                     </div>
 
                     <div class="field">
-                        <label for="create-user-role">Rola</label>
+                        <label for="create-user-role"><?= $this->e($this->t('admin.role')) ?></label>
                         <select id="create-user-role" name="role">
-                            <option value="student">Uczeń</option>
-                            <option value="tutor">Korepetytor</option>
+                            <option value="student"><?= $this->e($this->t('admin.role.student')) ?></option>
+                            <option value="tutor"><?= $this->e($this->t('admin.role.tutor')) ?></option>
                         </select>
                     </div>
 
                     <div class="field">
-                        <label for="create-user-password">Hasło</label>
+                        <label for="create-user-password"><?= $this->e($this->t('admin.password')) ?></label>
                         <input
                             id="create-user-password"
                             name="password"
@@ -90,12 +88,12 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
                             aria-describedby="create-user-password-hint"
                         >
                         <p class="field-hint" id="create-user-password-hint">
-                            Min. 8 znaków, wielka i mała litera, cyfra oraz znak specjalny.
+                            <?= $this->e($this->t('admin.password_hint')) ?>
                         </p>
                     </div>
 
                     <div class="field">
-                        <label for="create-user-password-confirm">Powtórz hasło</label>
+                        <label for="create-user-password-confirm"><?= $this->e($this->t('admin.password_confirm')) ?></label>
                         <input
                             id="create-user-password-confirm"
                             name="password_confirm"
@@ -118,7 +116,7 @@ $csrfToken = isset($csrfToken) && is_string($csrfToken) ? $csrfToken : '';
 
                 <div class="user-create__actions">
                     <button class="button button--primary" type="submit" data-user-create-submit>
-                        Dodaj konto
+                        <?= $this->e($this->t('admin.submit')) ?>
                     </button>
                 </div>
             </form>

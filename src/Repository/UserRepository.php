@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Support\Translator;
+
 use App\Exceptions\EmailAlreadyExistsException;
 use App\Models\User;
 use PDO;
@@ -133,7 +135,7 @@ final class UserRepository
         } catch (PDOException $exception) {
             if ($exception->getCode() === '23505') {
                 throw new EmailAlreadyExistsException(
-                    'Konto dla tego adresu e-mail już istnieje.',
+                    Translator::t('error.email_exists'),
                     0,
                     $exception,
                 );
@@ -145,7 +147,7 @@ final class UserRepository
         $row = $statement->fetch();
 
         if ($row === false) {
-            throw new \RuntimeException('Nie udało się utworzyć konta.');
+            throw new \RuntimeException(Translator::t('error.create_account'));
         }
 
         return $this->mapRow($row);
