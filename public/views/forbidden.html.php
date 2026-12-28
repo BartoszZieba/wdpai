@@ -1,5 +1,5 @@
 <main class="not-found">
     <h1>403</h1>
-    <p>Ta strona jest dostępna tylko dla administratora.</p>
-    <p><a href="/">Wróć na stronę główną</a></p>
+    <p><?= $this->e($this->t('forbidden.text')) ?></p>
+    <p><a href="/"><?= $this->e($this->t('common.back_home')) ?></a></p>
 </main>

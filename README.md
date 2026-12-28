@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu **Projektowanie Aplikacji Internetowych (WDPAI
 
 Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematyki. Pozwala filtrować profile po poziomie i dziale, sprawdzić opinie, zarezerwować termin i zarządzać lekcjami w panelu ucznia.
 
-> Etap Lab 15: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API. Przygotowano osobny konfig produkcyjny z Caddy (automatyczny HTTPS), nginx, PHP-FPM i PostgreSQL.
+> Etap Lab 15: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API. Przygotowano osobny konfig produkcyjny z Caddy (automatyczny HTTPS), nginx, PHP-FPM i PostgreSQL. Interfejs jest dostępny po polsku i angielsku — z przełącznikiem języka w nagłówku, tłumaczeniem walidacji i komunikatów JS.
 
 ## Funkcje
 
@@ -24,6 +24,7 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | API JSON | Chronione endpointy `GET /api/users`, `POST /api/users`, `PATCH /api/users/{id}/block`, `DELETE /api/users/{id}` |
 | Dostępność | Raport WCAG: Lighthouse 100/100 i axe-core 0 naruszeń; szczegóły w `docs/project/17-wcag-audit.md` |
 | Motyw | Przełącznik light/dark w nagłówku, zapamiętywany w `localStorage` |
+| Tłumaczenia | PL/EN: `Translator`, katalogi `lang/pl.php` i `lang/en.php`, przełącznik w nagłówku, tłumaczenie walidacji i JS (`window.MK`) |
 | Nawigacja mobilna | Hamburger, panel pełnoekranowy, obsługa `Escape` i fokusu |
 | Druk | Osobny widok `@media print` bez nawigacji i formularzy |
 | Obsługa błędów | 404 dla nieznanych adresów, 500 dla wyjątków aplikacji |
@@ -39,6 +40,7 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | Produkcja | Caddy 2 (HTTPS + reverse proxy), nginx, PHP-FPM, PostgreSQL |
 | Autoloading | Composer (PSR-4) |
 | Stylowanie | CSS: custom properties, Flexbox, Grid, mobile-first; motyw light/dark |
+| Tłumaczenia | PHP `App\Support\Translator`, katalogi `lang/pl.php` i `lang/en.php`, `public/js/i18n.js` |
 | Narzędzia | Mailpit, pgAdmin, Ollama (profil `ai`) |
 
 ## Wymagania i szybki start
@@ -183,6 +185,8 @@ Relacje wynikają z kluczy obcych w `database/001_schema.sql`: usunięcie użytk
 | GET | `/register` | `SecurityController::register` |
 | POST | `/register` | `SecurityController::registerSubmit` |
 | POST | `/logout` | `SecurityController::logout` |
+| GET | `/language` | `LanguageController::index` (zmiana języka PL/EN + bezpieczny redirect) |
+| GET | `/i18n-config.js` | `LanguageController::config` (konfiguracja tłumaczeń dla JS, zgodna z CSP) |
 | GET | `/admin/users` | `AdminController::users` (tylko admin) |
 | GET | `/api/users` | `UserApiController::index` (JSON, tylko admin) |
 | POST | `/api/users` | `UserApiController::store` (JSON + CSRF, tylko admin) |
@@ -236,6 +240,7 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
 ├── Caddyfile                # automatyczny HTTPS i reverse_proxy
 ├── .env.production.example  # szablon konfiguracji produkcji
 ├── database/              # schemat, seed i migracje 003/004 (init PostgreSQL)
+├── lang/                  # katalogi tłumaczeń: pl.php, en.php
 ├── docker/                # obrazy nginx, PHP, PostgreSQL
 ├── public/                # jedyny publiczny katalog (front controller)
 │   ├── css/tokens.css     # zmienne: kolory, typografia, odstępy, promienie
@@ -243,12 +248,13 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
 │   ├── css/users.css      # panel administratora i lista użytkowników
 │   ├── js/theme-init.js   # ustawia motyw w <head> przed pierwszym renderowaniem
 │   ├── js/themes.js       # przełącznik light/dark + localStorage
+│   ├── js/i18n.js         # window.MK: tłumaczenia JS (t(), data())
 │   ├── js/forms.js        # walidacja formularzy, licznik, wybrany termin
 │   ├── js/users.js        # Fetch API: lista, blokowanie, usuwanie kont
 │   ├── js/nav.js          # mobilne menu (hamburger, Escape, fokus)
 │   ├── favicon.svg
 │   ├── index.php
-│   └── views/             # layout.html.php + szablony + partials/ + auth/
+│   └── views/             # layout.html.php + szablony + partials/ (m.in. language-switch) + auth/
 └── src/
     ├── Routing.php        # router (regex, parametry ścieżki)
     ├── controllers/       # AppController + kontrolery widoków + SecurityController + AdminController + UserApiController
@@ -258,7 +264,7 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
     ├── Exceptions/        # SlotUnavailableException, EmailAlreadyExistsException
     ├── Validation/        # BookingValidator, AuthValidator — reguły formularzy
     ├── services/          # MailService — klient SMTP dla Mailpita (Lab 13)
-    └── Support/           # Session (CSRF, flash), Auth (sesja użytkownika), Request (HTTPS, nagłówki, IP)
+    └── Support/           # Session (CSRF, flash), Auth (sesja użytkownika), Request (HTTPS, nagłówki, IP), Translator (PL/EN)
 ```
 
 Przepływ żądania: `public/index.php` → `App\Routing` → kontroler → `AppController::render()` → widok → `layout.html.php`. Zależności (PDO i repozytoria) są składane w `public/index.php` i przekazywane kontrolerom przez fabrykę w routerze.
@@ -344,6 +350,14 @@ Raport z audytu dostępności znajduje się w `docs/project/17-wcag-audit.md`. L
 ## Motyw light/dark
 
 Domyślnie strona korzysta z ustawienia systemowego (`prefers-color-scheme`). Kliknięcie przycisku w nagłówku zapisuje wybór w `localStorage` pod kluczem `maturakorki-theme`; kolejne wejścia go respektują. Blokujący skrypt ``/js/theme-init.js`` jest ładowany w `<head>` przed stylami i ustawia `data-theme` na `<html>` jeszcze przed pierwszym renderowaniem, żeby uniknąć mignięcia jasnej strony (FOUC).
+
+## Tłumaczenia (Lab 15)
+
+Interfejs działa w języku polskim (domyślnym) i angielskim. Przełącznik `PL / EN` znajduje się w nagłówku i wysyła żądanie do `GET /language?lang=pl|en&redirect=...`; wybrany język jest zapisywany w sesji. `App\Support\Translator` udostępnia `t()`, `plural()`, `data()` i `jsMessages()`, a teksty znajdują się w `lang/pl.php` i `lang/en.php`.
+
+Tłumaczone są widoki, walidatory, komunikaty API, e-maile `MailService` oraz komunikaty JavaScript (`public/js/i18n.js` → `window.MK`). Konfiguracja dla przeglądarki jest serwowana jako zewnętrzny plik `/i18n-config.js`, ponieważ CSP `script-src 'self'` blokuje skrypty inline. Szczegóły, bezpieczeństwo przekierowań i wyniki testów: `docs/project/18-lab15-translations.md`.
+
+Audyt Lab 15 po dodaniu tłumaczeń: **31,5 / 36 (87,5%, 4,5)**.
 
 ## Autorzy
 

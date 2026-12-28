@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Translator;
+
 /**
  * Encja korepetytora odtwarzana z wiersza PostgreSQL.
  *
@@ -40,20 +42,7 @@ final class Tutor
 
     public function reviewsLabel(): string
     {
-        $count = $this->reviewsCount;
-
-        if ($count === 1) {
-            return '1 opinia';
-        }
-
-        $lastDigit = $count % 10;
-        $lastTwo = $count % 100;
-
-        if ($lastDigit >= 2 && $lastDigit <= 4 && ($lastTwo < 12 || $lastTwo > 14)) {
-            return $count . ' opinie';
-        }
-
-        return $count . ' opinii';
+        return Translator::plural('tutor.reviews_count', $this->reviewsCount);
     }
 
     /**

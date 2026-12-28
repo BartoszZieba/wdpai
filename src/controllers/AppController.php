@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Support\Auth;
 use App\Support\Session;
+use App\Support\Translator;
 
 abstract class AppController
 {
@@ -39,6 +40,40 @@ abstract class AppController
     protected function e(string $value): string
     {
         return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Tłumaczenie tekstu UI w widokach i partialach.
+     *
+     * @param array<string, scalar|null> $params
+     */
+    protected function t(string $key, array $params = []): string
+    {
+        return Translator::t($key, $params);
+    }
+
+    /**
+     * @param array<string, scalar|null> $params
+     */
+    protected function plural(string $key, int $count, array $params = []): string
+    {
+        return Translator::plural($key, $count, $params);
+    }
+
+    /**
+     * Tłumaczenie wartości pochodzącej z bazy (poziom, dział, bio, opinia).
+     */
+    protected function d(string $value): string
+    {
+        return Translator::data($value);
+    }
+
+    /**
+     * @return array{js: array<string, string>, data: array<string, string>}
+     */
+    protected function jsMessages(): array
+    {
+        return Translator::jsMessages();
     }
 
     /**

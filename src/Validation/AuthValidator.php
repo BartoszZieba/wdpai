@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Validation;
 
+use App\Support\Translator;
+
 final class AuthValidator
 {
     public const PASSWORD_MIN_LENGTH = 8;
@@ -28,17 +30,17 @@ final class AuthValidator
         $errors = [];
 
         if ($data['email'] === '') {
-            $errors['email'] = 'Podaj adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_required');
         } elseif ($this->length($data['email']) > 254) {
-            $errors['email'] = 'Adres e-mail może mieć maksymalnie 254 znaki.';
+            $errors['email'] = Translator::t('validation.email_max');
         } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'Podaj poprawny adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_invalid');
         }
 
         if ($data['password'] === '') {
-            $errors['password'] = 'Podaj hasło.';
+            $errors['password'] = Translator::t('validation.password_required');
         } elseif (strlen($data['password']) > self::PASSWORD_MAX_BYTES) {
-            $errors['password'] = 'Hasło może mieć maksymalnie 72 znaki.';
+            $errors['password'] = Translator::t('validation.password_max');
         }
 
         return $errors;
@@ -74,37 +76,37 @@ final class AuthValidator
         $errors = [];
 
         if ($data['name'] === '') {
-            $errors['name'] = 'Podaj imię i nazwisko.';
+            $errors['name'] = Translator::t('validation.name_required');
         } elseif ($this->length($data['name']) < 3 || $this->length($data['name']) > 80) {
-            $errors['name'] = 'Imię i nazwisko musi mieć od 3 do 80 znaków.';
+            $errors['name'] = Translator::t('validation.name_length');
         }
 
         if ($data['email'] === '') {
-            $errors['email'] = 'Podaj adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_required');
         } elseif ($this->length($data['email']) > 254) {
-            $errors['email'] = 'Adres e-mail może mieć maksymalnie 254 znaki.';
+            $errors['email'] = Translator::t('validation.email_max');
         } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'Podaj poprawny adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_invalid');
         }
 
         if ($data['password'] === '') {
-            $errors['password'] = 'Podaj hasło.';
+            $errors['password'] = Translator::t('validation.password_required');
         } elseif ($this->length($data['password']) < self::PASSWORD_MIN_LENGTH) {
-            $errors['password'] = 'Hasło musi mieć co najmniej 8 znaków.';
+            $errors['password'] = Translator::t('validation.password_min');
         } elseif (strlen($data['password']) > self::PASSWORD_MAX_BYTES) {
-            $errors['password'] = 'Hasło może mieć maksymalnie 72 znaki.';
+            $errors['password'] = Translator::t('validation.password_max');
         } elseif (!$this->isStrongPassword($data['password'])) {
-            $errors['password'] = 'Hasło musi zawierać wielką i małą literę, cyfrę oraz znak specjalny.';
+            $errors['password'] = Translator::t('validation.password_strong');
         }
 
         if ($data['password_confirm'] === '') {
-            $errors['password_confirm'] = 'Powtórz hasło.';
+            $errors['password_confirm'] = Translator::t('validation.password_confirm_required');
         } elseif ($data['password'] !== $data['password_confirm']) {
-            $errors['password_confirm'] = 'Hasła nie są takie same.';
+            $errors['password_confirm'] = Translator::t('validation.password_confirm_mismatch');
         }
 
         if (!$data['consent']) {
-            $errors['consent'] = 'Zaakceptuj regulamin i politykę prywatności.';
+            $errors['consent'] = Translator::t('validation.consent_register');
         }
 
         return $errors;
@@ -138,33 +140,33 @@ final class AuthValidator
         $errors = [];
 
         if ($data['name'] === '') {
-            $errors['name'] = 'Podaj imię i nazwisko.';
+            $errors['name'] = Translator::t('validation.name_required');
         } elseif ($this->length($data['name']) < 3 || $this->length($data['name']) > 80) {
-            $errors['name'] = 'Imię i nazwisko musi mieć od 3 do 80 znaków.';
+            $errors['name'] = Translator::t('validation.name_length');
         }
 
         if ($data['email'] === '') {
-            $errors['email'] = 'Podaj adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_required');
         } elseif ($this->length($data['email']) > 254) {
-            $errors['email'] = 'Adres e-mail może mieć maksymalnie 254 znaki.';
+            $errors['email'] = Translator::t('validation.email_max');
         } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'Podaj poprawny adres e-mail.';
+            $errors['email'] = Translator::t('validation.email_invalid');
         }
 
         if ($data['password'] === '') {
-            $errors['password'] = 'Podaj hasło.';
+            $errors['password'] = Translator::t('validation.password_required');
         } elseif ($this->length($data['password']) < self::PASSWORD_MIN_LENGTH) {
-            $errors['password'] = 'Hasło musi mieć co najmniej 8 znaków.';
+            $errors['password'] = Translator::t('validation.password_min');
         } elseif (strlen($data['password']) > self::PASSWORD_MAX_BYTES) {
-            $errors['password'] = 'Hasło może mieć maksymalnie 72 znaki.';
+            $errors['password'] = Translator::t('validation.password_max');
         } elseif (!$this->isStrongPassword($data['password'])) {
-            $errors['password'] = 'Hasło musi zawierać wielką i małą literę, cyfrę oraz znak specjalny.';
+            $errors['password'] = Translator::t('validation.password_strong');
         }
 
         if ($data['password_confirm'] === '') {
-            $errors['password_confirm'] = 'Powtórz hasło.';
+            $errors['password_confirm'] = Translator::t('validation.password_confirm_required');
         } elseif ($data['password'] !== $data['password_confirm']) {
-            $errors['password_confirm'] = 'Hasła nie są takie same.';
+            $errors['password_confirm'] = Translator::t('validation.password_confirm_mismatch');
         }
 
         return $errors;

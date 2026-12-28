@@ -1,6 +1,10 @@
 (function () {
     'use strict';
 
+    var t = function (key, params) {
+        return window.MK && typeof window.MK.t === 'function' ? window.MK.t(key, params) : key;
+    };
+
     document.documentElement.classList.add('js');
 
     function init() {
@@ -19,7 +23,7 @@
             toggle.setAttribute('aria-expanded', String(open));
 
             if (label) {
-                label.textContent = open ? 'Zamknij menu' : 'Otwórz menu';
+                label.textContent = open ? t('nav.close_menu') : t('nav.open_menu');
             }
         }
 

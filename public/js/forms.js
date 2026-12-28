@@ -2,6 +2,7 @@
     'use strict';
 
     const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const t = (key, params) => (window.MK && typeof window.MK.t === 'function' ? window.MK.t(key, params) : key);
     const forms = document.querySelectorAll('form[data-validate]');
 
     if (forms.length === 0) {
@@ -9,14 +10,14 @@
     }
 
     const messages = {
-        name: 'Imię i nazwisko musi mieć od 3 do 80 znaków.',
-        email: 'Podaj poprawny adres e-mail.',
-        password: 'Hasło musi mieć od 8 do 72 znaków, wielką i małą literę, cyfrę oraz znak specjalny.',
-        password_confirm: 'Hasła nie są takie same.',
-        role: 'Wybierz rolę konta.',
-        slot: 'Wybierz termin lekcji.',
-        note: 'Notatka może mieć maksymalnie 300 znaków.',
-        consent: 'Zaznacz zgodę, aby kontynuować.',
+        name: t('forms.name'),
+        email: t('forms.email'),
+        password: t('forms.password'),
+        password_confirm: t('forms.password_confirm'),
+        role: t('forms.role'),
+        slot: t('forms.slot'),
+        note: t('forms.note'),
+        consent: t('forms.consent'),
     };
 
     function describedBy(element, errorId, enabled) {
@@ -145,15 +146,15 @@
 
     function passwordMessage(value) {
         if (value.length === 0) {
-            return 'Podaj hasło.';
+            return t('forms.password_required');
         }
 
         if (value.length < 8) {
-            return 'Hasło musi mieć co najmniej 8 znaków.';
+            return t('forms.password_min');
         }
 
         if (value.length > 72) {
-            return 'Hasło może mieć maksymalnie 72 znaki.';
+            return t('forms.password_max');
         }
 
         const strong = /[\p{Lu}]/u.test(value)
@@ -178,9 +179,9 @@
         } else if (element.name === 'password') {
             if (form.dataset.validate === 'login') {
                 if (value.length === 0) {
-                    message = 'Podaj hasło.';
+                    message = t('forms.password_required');
                 } else if (value.length > 72) {
-                    message = 'Hasło może mieć maksymalnie 72 znaki.';
+                    message = t('forms.password_max');
                 }
             } else {
                 message = passwordMessage(value);
@@ -193,7 +194,7 @@
         } else if (element.name === 'note') {
             message = value.length <= 300 ? '' : messages.note;
         } else if (element.required && text === '') {
-            message = 'To pole jest wymagane.';
+            message = t('forms.required');
         }
 
         setFieldError(element, message);
@@ -273,7 +274,7 @@
         }
 
         const heading = document.createElement('h2');
-        heading.textContent = 'Sprawdź formularz';
+        heading.textContent = t('forms.summary_heading');
 
         const list = document.createElement('ul');
         errors.forEach(({ message }) => {
@@ -387,8 +388,8 @@
                 status.hidden = !selected;
                 if (selected) {
                     const label = document.createElement('strong');
-                    label.textContent = selected.value;
-                    status.replaceChildren(document.createTextNode('Wybrany termin: '), label);
+                    label.textContent = window.MK && typeof window.MK.data === 'function' ? window.MK.data(selected.value) : selected.value;
+                    status.replaceChildren(document.createTextNode(t('forms.selected_prefix')), label);
                 } else {
                     status.replaceChildren();
                 }
@@ -399,7 +400,9 @@
             }
 
             if (summaryValue) {
-                summaryValue.textContent = selected ? selected.value : '';
+                summaryValue.textContent = selected
+                    ? (window.MK && typeof window.MK.data === 'function' ? window.MK.data(selected.value) : selected.value)
+                    : '';
             }
         }
 

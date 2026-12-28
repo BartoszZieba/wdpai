@@ -1,4 +1,5 @@
 (() => {
+    const t = (key, params) => (window.MK && typeof window.MK.t === 'function' ? window.MK.t(key, params) : key);
     const panel = document.querySelector('[data-users-panel]');
 
     if (!(panel instanceof HTMLElement)) {
@@ -19,9 +20,9 @@
     }
 
     const roleLabels = {
-        student: 'Uczeń',
-        tutor: 'Korepetytor',
-        admin: 'Administrator',
+        student: t('users.role.student'),
+        tutor: t('users.role.tutor'),
+        admin: t('users.role.admin'),
     };
 
     function icon(name) {
@@ -89,17 +90,14 @@
 
     function usersLabel(count) {
         if (count === 1) {
-            return '1 konto';
+            return t('users.loaded.one');
         }
 
         const mod10 = count % 10;
         const mod100 = count % 100;
+        const suffix = mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'few' : 'many';
 
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-            return `${count} konta`;
-        }
-
-        return `${count} kont`;
+        return t(`users.loaded.${suffix}`, { count });
     }
 
     function setBusy(row, busy) {
@@ -144,7 +142,7 @@
         const accountStatus = document.createElement('span');
         accountStatus.dataset.userStatus = '';
         accountStatus.className = `status ${user.isBlocked ? 'status--blocked' : 'status--accepted'}`;
-        accountStatus.textContent = user.isBlocked ? 'Zablokowane' : 'Aktywne';
+        accountStatus.textContent = user.isBlocked ? t('users.status.blocked') : t('users.status.active');
 
         meta.append(role, accountStatus);
         main.append(name, email, meta);
@@ -158,16 +156,16 @@
         toggleButton.dataset.action = 'toggle-block';
         toggleButton.setAttribute(
             'aria-label',
-            user.isBlocked ? `Odblokuj konto ${user.name}` : `Zablokuj konto ${user.name}`,
+            user.isBlocked ? t('users.aria.unblock', { name: user.name }) : t('users.aria.block', { name: user.name }),
         );
-        setButtonContent(toggleButton, user.isBlocked ? 'lock-open' : 'lock', user.isBlocked ? 'Odblokuj' : 'Zablokuj');
+        setButtonContent(toggleButton, user.isBlocked ? 'lock-open' : 'lock', user.isBlocked ? t('users.action.unblock') : t('users.action.block'));
 
         const deleteButton = document.createElement('button');
         deleteButton.type = 'button';
         deleteButton.className = 'button button--ghost user-action user-action--danger';
         deleteButton.dataset.action = 'delete';
-        deleteButton.setAttribute('aria-label', `Usuń konto ${user.name}`);
-        setButtonContent(deleteButton, 'trash', 'Usuń');
+        deleteButton.setAttribute('aria-label', t('users.aria.delete', { name: user.name }));
+        setButtonContent(deleteButton, 'trash', t('users.action.delete'));
 
         actions.append(toggleButton, deleteButton);
         row.append(main, actions);
@@ -181,19 +179,19 @@
         const accountStatus = row.querySelector('[data-user-status]');
         if (accountStatus instanceof HTMLElement) {
             accountStatus.className = `status ${user.isBlocked ? 'status--blocked' : 'status--accepted'}`;
-            accountStatus.textContent = user.isBlocked ? 'Zablokowane' : 'Aktywne';
+            accountStatus.textContent = user.isBlocked ? t('users.status.blocked') : t('users.status.active');
         }
 
         const toggleButton = row.querySelector('[data-action="toggle-block"]');
         if (toggleButton instanceof HTMLButtonElement) {
             toggleButton.setAttribute(
                 'aria-label',
-                user.isBlocked ? `Odblokuj konto ${user.name}` : `Zablokuj konto ${user.name}`,
+                user.isBlocked ? t('users.aria.unblock', { name: user.name }) : t('users.aria.block', { name: user.name }),
             );
             setButtonContent(
                 toggleButton,
                 user.isBlocked ? 'lock-open' : 'lock',
-                user.isBlocked ? 'Odblokuj' : 'Zablokuj',
+                user.isBlocked ? t('users.action.unblock') : t('users.action.block'),
             );
         }
     }
@@ -207,7 +205,7 @@
 
     function renderUsers(users) {
         if (users.length === 0) {
-            renderEmpty('Brak kont do wyświetlenia.');
+            renderEmpty(t('users.empty'));
             return;
         }
 
@@ -240,7 +238,7 @@
         if (!response.ok) {
             const message = payload && typeof payload.error === 'string'
                 ? payload.error
-                : `Serwer zwrócił błąd (${response.status}).`;
+                : t('users.error_server', { status: response.status });
             const error = new Error(message);
             error.errors = payload?.errors;
             throw error;
@@ -251,14 +249,14 @@
 
     function errorMessage(error) {
         if (error instanceof TypeError) {
-            return 'Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.';
+            return t('users.error_connection');
         }
 
-        return error instanceof Error ? error.message : 'Wystąpił nieoczekiwany błąd.';
+        return error instanceof Error ? error.message : t('users.error_unexpected');
     }
 
     async function loadUsers() {
-        setStatus('Ładowanie użytkowników…');
+        setStatus(t('users.loading'));
         list.setAttribute('aria-busy', 'true');
         if (refreshButton instanceof HTMLButtonElement) {
             refreshButton.disabled = true;
@@ -268,7 +266,7 @@
             const payload = await apiRequest(endpoint);
             const users = Array.isArray(payload?.data) ? payload.data : [];
             renderUsers(users);
-            setStatus(`Wczytano ${usersLabel(users.length)}.`, 'success');
+            setStatus(usersLabel(users.length), 'success');
         } catch (error) {
             const message = errorMessage(error);
             if (list.children.length === 0) {
@@ -285,12 +283,12 @@
 
     async function toggleBlock(row, button) {
         const userId = row.dataset.userId;
-        const name = row.querySelector('.user-row__name')?.textContent || 'użytkownika';
+        const name = row.querySelector('.user-row__name')?.textContent || t('users.user_fallback');
         const isBlocked = row.dataset.blocked === 'true';
         const nextValue = !isBlocked;
 
         setBusy(row, true);
-        setStatus(nextValue ? `Blokowanie konta ${name}…` : `Odblokowywanie konta ${name}…`);
+        setStatus(nextValue ? t('users.blocking', { name }) : t('users.unblocking', { name }));
 
         try {
             const payload = await apiRequest(`${endpoint}/${encodeURIComponent(userId)}/block`, {
@@ -304,7 +302,7 @@
             const blocked = Boolean(payload?.data?.isBlocked);
             updateRow(row, { name, isBlocked: blocked });
             setStatus(
-                blocked ? `Konto ${name} zostało zablokowane.` : `Konto ${name} zostało odblokowane.`,
+                blocked ? t('users.blocked_done', { name }) : t('users.unblocked_done', { name }),
                 'success',
             );
         } catch (error) {
@@ -317,14 +315,14 @@
 
     async function deleteUser(row, button) {
         const userId = row.dataset.userId;
-        const name = row.querySelector('.user-row__name')?.textContent || 'tego użytkownika';
+        const name = row.querySelector('.user-row__name')?.textContent || t('users.this_user');
 
-        if (!window.confirm(`Czy na pewno usunąć konto ${name}? Tej operacji nie można cofnąć.`)) {
+        if (!window.confirm(t('users.confirm_delete', { name }))) {
             return;
         }
 
         setBusy(row, true);
-        setStatus(`Usuwanie konta ${name}…`);
+        setStatus(t('users.deleting', { name }));
 
         try {
             await apiRequest(`${endpoint}/${encodeURIComponent(userId)}`, {
@@ -334,9 +332,9 @@
             row.remove();
             const remaining = list.querySelectorAll('[data-user-row]').length;
             if (remaining === 0) {
-                renderEmpty('Brak kont do wyświetlenia.');
+                renderEmpty(t('users.empty'));
             }
-            setStatus(`Konto ${name} zostało usunięte.`, 'success');
+            setStatus(t('users.deleted_done', { name }), 'success');
         } catch (error) {
             setStatus(errorMessage(error), 'error');
             setBusy(row, false);
@@ -354,7 +352,7 @@
 
         clearCreateErrors();
         createSubmit.disabled = true;
-        setCreateFeedback('Tworzenie konta…');
+        setCreateFeedback(t('users.creating'));
 
         try {
             const response = await apiRequest(endpoint, {
@@ -375,10 +373,10 @@
 
                 list.append(createRow(user));
                 createForm.reset();
-                setCreateFeedback(`Konto ${user.name} zostało utworzone.`, 'success');
-                setStatus('Dodano nowe konto.', 'success');
+                setCreateFeedback(t('users.created_done', { name: user.name }), 'success');
+                setStatus(t('users.new_added'), 'success');
             } else {
-                setCreateFeedback('Konto zostało utworzone, ale odpowiedź serwera była niepełna.', 'error');
+                setCreateFeedback(t('users.created_incomplete'), 'error');
             }
         } catch (error) {
             const message = errorMessage(error);

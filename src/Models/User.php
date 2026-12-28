@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Translator;
+
 /**
  * Konto użytkownika odtwarzane z tabeli users.
  *
@@ -51,11 +53,9 @@ final readonly class User
 
     public function roleLabel(): string
     {
-        return match ($this->role) {
-            'student' => 'Uczeń',
-            'tutor' => 'Korepetytor',
-            'admin' => 'Administrator',
-            default => $this->role,
-        };
+        $key = 'admin.role.' . $this->role;
+        $label = Translator::t($key);
+
+        return $label === $key ? $this->role : $label;
     }
 }

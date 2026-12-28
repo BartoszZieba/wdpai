@@ -10,6 +10,7 @@ use App\Repository\BookingRepository;
 use App\Repository\TutorRepository;
 use App\Support\Auth;
 use App\Support\Session;
+use App\Support\Translator;
 use App\Validation\BookingValidator;
 
 final class BookingController extends AppController
@@ -51,7 +52,7 @@ final class BookingController extends AppController
         }
 
         $this->render('booking', [
-            'pageTitle' => 'Rezerwacja lekcji — MaturaKorki',
+            'pageTitle' => Translator::t('meta.booking_title'),
             'headerVariant' => 'minimal',
             'footerVariant' => 'minimal',
             'showBackToTop' => false,
@@ -97,7 +98,7 @@ final class BookingController extends AppController
 
         if (!Session::verifyCsrf($_POST['csrf_token'] ?? null)) {
             Session::flash('errors', [
-                'csrf' => 'Sesja wygasła. Odśwież stronę i wyślij formularz ponownie.',
+                'csrf' => Translator::t('booking.csrf_error'),
             ]);
             Session::flash('old', $data);
 
@@ -153,7 +154,7 @@ final class BookingController extends AppController
         }
 
         $this->render('booking-success', [
-            'pageTitle' => 'Zgłoszenie wysłane — MaturaKorki',
+            'pageTitle' => Translator::t('meta.booking_success_title'),
             'headerVariant' => 'minimal',
             'footerVariant' => 'minimal',
             'showBackToTop' => false,
@@ -165,7 +166,7 @@ final class BookingController extends AppController
     {
         http_response_code(404);
         $this->render('not-found', [
-            'pageTitle' => 'Nie znaleziono korepetytora — MaturaKorki',
+            'pageTitle' => Translator::t('meta.tutor_not_found_title'),
         ]);
     }
 

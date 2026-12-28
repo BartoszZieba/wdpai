@@ -8,6 +8,7 @@ use App\Exceptions\EmailAlreadyExistsException;
 use App\Repository\UserRepository;
 use App\Support\Auth;
 use App\Support\Session;
+use App\Support\Translator;
 use App\Validation\AuthValidator;
 use JsonException;
 
@@ -74,21 +75,21 @@ final class UserApiController extends AppController
         $this->requireCsrfApi();
 
         if ($id === Auth::id()) {
-            $this->json(['error' => 'Nie możesz zablokować własnego konta.'], 422);
+            $this->json(['error' => Translator::t('error.self_block')], 422);
         }
 
         $payload = $this->readJsonBody();
 
         if (!array_key_exists('isBlocked', $payload) || !is_bool($payload['isBlocked'])) {
-            $this->json(['error' => 'Pole isBlocked musi być wartością logiczną.'], 422);
+            $this->json(['error' => Translator::t('error.is_blocked_boolean')], 422);
         }
 
         if ($this->users->find($id) === null) {
-            $this->json(['error' => 'Nie znaleziono użytkownika.'], 404);
+            $this->json(['error' => Translator::t('error.not_found')], 404);
         }
 
         if (!$this->users->setBlocked($id, $payload['isBlocked'])) {
-            $this->json(['error' => 'Nie znaleziono użytkownika.'], 404);
+            $this->json(['error' => Translator::t('error.not_found')], 404);
         }
 
         $this->json([
@@ -105,11 +106,11 @@ final class UserApiController extends AppController
         $this->requireCsrfApi();
 
         if ($id === Auth::id()) {
-            $this->json(['error' => 'Nie możesz usunąć własnego konta.'], 422);
+            $this->json(['error' => Translator::t('error.self_delete')], 422);
         }
 
         if (!$this->users->delete($id)) {
-            $this->json(['error' => 'Nie znaleziono użytkownika.'], 404);
+            $this->json(['error' => Translator::t('error.not_found')], 404);
         }
 
         $this->noContent();
@@ -118,7 +119,7 @@ final class UserApiController extends AppController
     private function requireAdminApi(): void
     {
         if (!Auth::isAdmin()) {
-            $this->json(['error' => 'Brak uprawnień.'], 403);
+            $this->json(['error' => Translator::t('error.forbidden')], 403);
         }
     }
 
@@ -127,7 +128,7 @@ final class UserApiController extends AppController
         $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
 
         if (!Session::verifyCsrf($token)) {
-            $this->json(['error' => 'Nieprawidłowy token CSRF.'], 403);
+            $this->json(['error' => Translator::t('error.csrf')], 403);
         }
     }
 
@@ -139,17 +140,17 @@ final class UserApiController extends AppController
         $raw = file_get_contents('php://input');
 
         if ($raw === false || trim($raw) === '') {
-            $this->json(['error' => 'Brak danych JSON.'], 400);
+            $this->json(['error' => Translator::t('error.json_missing')], 400);
         }
 
         try {
             $payload = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            $this->json(['error' => 'Nieprawidłowy JSON.'], 400);
+            $this->json(['error' => Translator::t('error.json_invalid')], 400);
         }
 
         if (!is_array($payload)) {
-            $this->json(['error' => 'Dane JSON muszą być obiektem.'], 400);
+            $this->json(['error' => Translator::t('error.json_object')], 400);
         }
 
         return $payload;

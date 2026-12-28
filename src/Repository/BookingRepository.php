@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Support\Translator;
+
 use App\Exceptions\SlotUnavailableException;
 use App\Models\Booking;
 use PDO;
@@ -39,7 +41,7 @@ final class BookingRepository
             $slotId = $slot->fetchColumn();
 
             if ($slotId === false) {
-                throw new SlotUnavailableException('Ten termin został właśnie zajęty. Wybierz inny.');
+                throw new SlotUnavailableException(Translator::t('booking.slot_unavailable'));
             }
 
             $this->connection->prepare(

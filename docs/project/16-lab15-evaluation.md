@@ -2,7 +2,7 @@
 
 Data audytu: **2026-12-28**
 Repo: `https://github.com/BartoszZieba/wdpai`
-Gałąź audytowana: `main` po merge'u PR #19 (`53cf78f`) + poprawki Lab 15 na branchu `feature/lab15-polish`
+Gałąź audytowana: `main` po merge'u PR #19 (`53cf78f`) + poprawki Lab 15 na branchach `feature/lab15-polish` (PR #20, `06cd88b`) i `feature/lab15-translations`
 Wymagania: `docs/project/requirements-lab15.txt` (Lab 15, 36 kryteriów)
 
 ## 1. Wynik
@@ -11,10 +11,11 @@ Wymagania: `docs/project/requirements-lab15.txt` (Lab 15, 36 kryteriów)
 |---|---:|---:|---:|
 | `main` po merge'u Lab 13 i Lab 14 (przed poprawkami Lab 15) | **29,5 / 36** | **81,9%** | **4,5** |
 | Po wejściu `feature/lab15-polish` (Fetch POST + raport WCAG) | **30,5 / 36** | **84,7%** | **4,5** |
+| Po wejściu `feature/lab15-translations` (tłumaczenia PL/EN) | **31,5 / 36** | **87,5%** | **4,5** |
 
 Warunek konieczny — backend obiektowy — jest spełniony: klasy, enkapsulacja, typy, repozytoria, encje, walidatory, serwis SMTP, DI w `public/index.php`.
 
-Aktualny stan (po poprawkach Lab 15) to **30,5 / 36 pkt**. Do maksimum brakuje **5,5 pkt**: tłumaczenia (1), testy jednostkowe (1), CRON (1), upload avatara (1), publiczny deploy (0,5), bezpieczny upload w Security Bingo (0,5) i uzupełnienie README o screeny/testy/deploy (0,5).
+Aktualny stan (po poprawkach Lab 15 i tłumaczeniach) to **31,5 / 36 pkt**. Do maksimum brakuje **4,5 pkt**: testy jednostkowe (1), CRON (1), upload avatara (1), publiczny deploy (0,5), bezpieczny upload w Security Bingo (0,5) i uzupełnienie README o screeny/testy/deploy (0,5). Do progu oceny 5,0 (34 pkt) brakuje 2,5 pkt.
 
 ## 2. Tabela 36 kryteriów
 
@@ -28,7 +29,7 @@ Legenda: ✅ = 1 pkt, 🟡 = 0,5 pkt, ❌ = 0 pkt.
 | 4 | Routing | ✅ | 1 | `src/Routing.php`: GET/POST/PATCH/DELETE, trasa statyczna, `{id}` z regexem `\d+`, query (`/tutors?level=&topic=`, `/dashboard?tab=`), kontrolowany 404. Test: `/tutors/abc` → 404. |
 | 5 | Obiektowy backend | ✅ | 1 | `src/Models/*` (readonly), `Repository/*`, `Validation/*`, `Support/*`, `services/MailService.php`; kontrolery przyjmują zależności przez konstruktor, brak logiki SQL w widokach. |
 | 6 | Diagram ERD w Mermaid | ✅ | 1 | Dodany bezpośrednio w README (`## Diagram ERD`); 8 tabel, PK, FK, atrybuty i relacje zgodne z `database/001_schema.sql`. |
-| 7 | Git | ✅ | 1 | Małe commity z prefiksami, branche, PR-y i merge commity (historia od Lab 1). Wszystkie PR-y #1–#19 są zmergowane; `origin/main` zawiera Lab 13, Lab 14 i poprawki Lab 15 (`53cf78f` + branch `feature/lab15-polish`). |
+| 7 | Git | ✅ | 1 | Małe commity z prefiksami, branche, PR-y i merge commity (historia od Lab 1). Wszystkie PR-y #1–#20 są zmergowane; `main` zawiera Lab 13, Lab 14 i poprawki Lab 15 (`06cd88b`); tłumaczenia są na branchu `feature/lab15-translations`. |
 | 8 | Realizacja tematu | ✅ | 1 | Spójny przepływ MaturaKorki: wyszukiwanie → profil → rezerwacja → panel ucznia → admin; dane z bazy, nie statyczne makiety. |
 | 9 | HTML | ✅ | 1 | Semantyczne znaczniki, wspólne partiale (`header`, `nav`, `footer`, `tutor-card`), formularze z etykietami, typami pól i komunikatami błędów. |
 | 10 | PostgreSQL | ✅ | 1 | PDO (`src/Database.php`), konfiguracja z env, prepared statements, jawne mapowanie w repozytoriach; test połączenia i danych na czystym klonie. |
@@ -51,7 +52,7 @@ Legenda: ✅ = 1 pkt, 🟡 = 0,5 pkt, ❌ = 0 pkt.
 | 27 | Bezpieczeństwo — Security Bingo | 🟡 | 0,5 | README ma pełną tabelę dowodów: hashowanie, prepared statements, walidacja, escaping, CSRF, CSP, rate limiting, bezpieczne cookies, logi bez haseł, kody 4xx. Brakuje **bezpiecznego uploadu** (funkcja nie istnieje). |
 | 28 | Brak replikacji kodu | ✅ | 1 | Wspólne partiale, `AppController::e()`, repozytoria, walidatory, `MailService`, jeden layout i wspólne klasy CSS. |
 | 29 | Czystość i przejrzystość kodu | ✅ | 1 | `strict_types`, opisowe nazwy, krótkie metody, podział na warstwy, brak debugowania; historia commitów pokazuje porządki. |
-| 30 | Tłumaczenia | ❌ | 0 | Interfejs wyłącznie polski; teksty są w widokach/kontrolerach, brak `lang/pl.php`, `lang/en.php`, `Translator` i przełącznika języka. |
+| 30 | Tłumaczenia | ✅ | 1 | `lang/pl.php` i `lang/en.php` (te same klucze), `App\Support\Translator` (`t()`, `plural()`, `data()`, `jsMessages()`), `/language` z walidacją przekierowania, przełącznik `PL/EN` w nagłówku, `public/js/i18n.js` (`window.MK`). Przetłumaczone widoki, walidatory, komunikaty API, maile i JS; `/i18n-config.js` zewnętrzny z powodu CSP. Testy PL/EN i szczegóły: `18-lab15-translations.md`. |
 | 31 | Testy jednostkowe | ❌ | 0 | Brak PHPUnit i katalogu `tests/`; testy z Lab 7–12 były wykonywane ręcznie/skryptami HTTP i nie są częścią repozytorium. |
 | 32 | CRON | ❌ | 0 | Brak zadania cyklicznego, skryptu `bin/cron/...`, logu, dokumentacji i testu ponowienia. |
 | 33 | PHP Mailer | ✅ | 1 | `MailService` wysyła SMTP przez `fsockopen()` do Mailpita, dane z env, obsługa błędów nie blokuje rejestracji; test potwierdził wiadomość w Mailpicie i `mail=failed` przy awarii. |
@@ -59,9 +60,9 @@ Legenda: ✅ = 1 pkt, 🟡 = 0,5 pkt, ❌ = 0 pkt.
 | 35 | Zmienne w `.env` lub Key Vault | ✅ | 1 | `.env.example` i `.env.production.example`, `.env` w `.gitignore`, brak sekretów w historii; produkcja korzysta z env (Caddy/Compose). |
 | 36 | Deploy | 🟡 | 0,5 | `compose.production.yaml` + `Caddyfile` + HTTPS przetestowane lokalnie (`https://localhost`, 200/308, Secure cookie); brak publicznego VPS, domeny i linku w README. |
 
-**Suma:** 29 × 1 pkt + 3 × 0,5 pkt = **30,5 / 36** (84,7%).
+**Suma:** 30 × 1 pkt + 3 × 0,5 pkt = **31,5 / 36** (87,5%).
 
-**Historia punktacji:** 29,0 / 36 (4,0) przed merge'em Lab 13/14 → 29,5 / 36 (4,5) po merge'u #19 → 30,5 / 36 (4,5) po dodaniu Fetch POST i raportu WCAG.
+**Historia punktacji:** 29,0 / 36 (4,0) przed merge'em Lab 13/14 → 29,5 / 36 (4,5) po merge'u #19 → 30,5 / 36 (4,5) po dodaniu Fetch POST i raportu WCAG → 31,5 / 36 (4,5) po tłumaczeniach PL/EN.
 
 ## 3. Test na czystym klonie (dowód do kryterium 2)
 
@@ -92,11 +93,12 @@ Stack testowy został usunięty, a lokalny stack deweloperski przywrócony.
 
 - ✅ merge Lab 13/14 do `main` — kryterium 7: 0,5 → 1 pkt,
 - ✅ raport WCAG — kryterium 19: 0,5 → 1 pkt,
-- ✅ Fetch POST — kryterium 15: 0,5 → 1 pkt.
+- ✅ Fetch POST — kryterium 15: 0,5 → 1 pkt,
+- ✅ tłumaczenia PL/EN — kryterium 30: 0 → 1 pkt (`feature/lab15-translations`, `18-lab15-translations.md`).
 
 ### P0 — przed demo (obowiązkowe)
 
-1. **Powtórzyć clean-clone na finalnym `main`** po merge'u brancha Lab 15 polish.
+1. **Powtórzyć clean-clone na finalnym `main`** po merge'u tłumaczeń. Clean-clone na `main` po PR #20 (`06cd88b`) przeszedł: 3 konta, 6 korepetytorów, 4 rezerwacje, `/` 200, `/admin/users` 303/200, `/nie-ma-takiej` 404.
 2. **Dodać do README zrzuty 5 web + 5 mobile** z realnej aplikacji (nie z prototypu) — kryterium 1 nadal będzie 0,5 do czasu dodania też testów i linku deploy, ale screeny są wymagane w minimalnej strukturze README.
 
 ### P1 — szybkie punkty (0,5 pkt)
@@ -105,7 +107,7 @@ Stack testowy został usunięty, a lokalny stack deweloperski przywrócony.
 
 ### P2 — większe braki (po 1 pkt, o ile czas)
 
-4. **Tłumaczenia PL/EN** — `lang/pl.php`, `lang/en.php`, `Translator`, przełącznik języka; walidacja i komunikaty też z katalogu (kryterium 30).
+4. ✅ **Tłumaczenia PL/EN** — zrobione na `feature/lab15-translations` (kryterium 30); `18-lab15-translations.md`.
 5. **PHPUnit** — testy jednostkowe walidatorów, routingu, repozytorium/transakcji z przypadkami poprawnymi i błędnymi + polecenie w README (kryterium 31).
 6. **CRON** — np. `bin/cron/send-lesson-reminders.php` z logiem, idempotencją i dokumentacją (kryterium 32).
 7. **Upload avatara** — `finfo`, limit, whitelist MIME/rozszerzeń, losowa nazwa, katalog poza kodem, ścieżka w `users`; dopisać wiersz do Security Bingo (kryteria 27 i 34: łącznie +1,5 pkt).
@@ -124,5 +126,5 @@ Stack testowy został usunięty, a lokalny stack deweloperski przywrócony.
 
 - Nie zaliczono elementów wyłącznie zadeklarowanych w dokumentacji bez działającego kodu lub testu.
 - Brak publicznego VPS uniemożliwia przyznanie pełnego punktu za deploy; konfiguracja jest gotowa i przetestowana lokalnie.
-- Ocena 4,5 po merge'u Lab 13/14 i poprawkach Lab 15 (Fetch POST + WCAG) to 30,5/36; do oceny 5,0 brakuje 3,5 pkt (główne braki: tłumaczenia, testy, CRON, upload).
+- Ocena 4,5 po merge'u Lab 13/14, poprawkach Lab 15 (Fetch POST + WCAG) i tłumaczeniach PL/EN to 31,5/36; do maksimum brakuje 4,5 pkt, a do progu 5,0 (34 pkt) — 2,5 pkt (główne braki: testy, CRON, upload).
 - Testy bezpieczeństwa i API z Lab 7–12 są udokumentowane w `docs/project/`, ale nie są automatycznym zestawem testów w repozytorium (dlatego kryterium 31 = 0).

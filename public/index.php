@@ -7,6 +7,7 @@ use App\Controller\AppController;
 use App\Controller\BookingController;
 use App\Controller\DashboardController;
 use App\Controller\DefaultController;
+use App\Controller\LanguageController;
 use App\Controller\SecurityController;
 use App\Controller\TutorController;
 use App\Controller\UserApiController;
@@ -19,6 +20,7 @@ use App\Routing;
 use App\Service\MailService;
 use App\Support\Request;
 use App\Support\Session;
+use App\Support\Translator;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 Request::enforceHttps();
@@ -26,6 +28,7 @@ Request::sendSecurityHeaders();
 
 try {
     Session::start();
+    Translator::init();
 
     $pdo = (new Database())->connect();
     $tutorRepository = new TutorRepository($pdo);
@@ -53,6 +56,7 @@ try {
             SecurityController::class => new SecurityController($userRepository, $loginAttemptRepository, $mailService),
             AdminController::class => new AdminController(),
             UserApiController::class => new UserApiController($userRepository),
+            LanguageController::class => new LanguageController(),
             default => throw new \RuntimeException('Nieznany kontroler: ' . $class),
         };
     };
@@ -61,6 +65,8 @@ try {
 
     // Publiczne widoki projektu.
     $routing->get('/', DefaultController::class, 'index');
+    $routing->get('/language', LanguageController::class, 'index');
+    $routing->get('/i18n-config.js', LanguageController::class, 'config');
     $routing->get('/tutors', TutorController::class, 'index');
     $routing->get('/tutors/{id}', TutorController::class, 'show');
     $routing->get('/booking', BookingController::class, 'index');

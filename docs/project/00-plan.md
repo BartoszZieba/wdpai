@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-28: **Lab 1–14 gotowe i zmergowane do `main`** (Lab 12 — PR #16, Lab 13 — PR #18, Lab 14 — PR #19, `53cf78f`). **Lab 15: audyt 36 kryteriów — 30,5/36 (84,7%, 4,5)** po dodaniu Fetch POST i raportu WCAG na branchu `feature/lab15-polish`; szczegóły: `16-lab15-evaluation.md` i `17-wcag-audit.md`.
+Stan na 2026-12-28: **Lab 1–14 gotowe i zmergowane do `main`** (Lab 12 — PR #16, Lab 13 — PR #18, Lab 14 — PR #19, `53cf78f`). **Lab 15: audyt 36 kryteriów — 31,5/36 (87,5%, 4,5)** po dodaniu Fetch POST, raportu WCAG i tłumaczeń PL/EN na branchu `feature/lab15-translations`; szczegóły: `16-lab15-evaluation.md`, `17-wcag-audit.md` i `18-lab15-translations.md`.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
@@ -82,7 +82,7 @@ Legenda: ✅ działa, 🟡 częściowo, ❌ brak.
 | 27 | Security Bingo | ✅ | Tabela dowodów w README i `docs/project/13-lab12-security.md`; rate limiting, CSP, Secure/HttpOnly/SameSite, HTTPS w produkcji; testy XSS/SQLi/CSRF |
 | 28 | Brak replikacji | 🟡 | są partiale i `AppController::e()`, ale logika jest w kontrolerach |
 | 29 | Czystość kodu | 🟡 | prosty kod, ale brak warstw i testów |
-| 30 | Tłumaczenia | ❌ | brak |
+| 30 | Tłumaczenia | ✅ | `lang/pl.php`, `lang/en.php`, `Translator`, `/language`, `i18n.js`, tłumaczenia walidacji, JS, maili i API |
 | 31 | Testy | ❌ | brak |
 | 32 | CRON | ❌ | brak |
 | 33 | PHP Mailer | ✅ | `MailService` (SMTP `mailpit:1025`), e-mail powitalny i obsługa awarii (Lab 13) |
@@ -340,7 +340,7 @@ Kryteria: 30–36.
 - [ ] Przypomnienia o lekcjach przez CRON.
 - [ ] `bin/cron/send-lesson-reminders.php`, idempotencja, log.
 - [ ] Upload avatara: MIME, rozmiar, losowa nazwa, ścieżka w DB.
-- [ ] `Translator` + `lang/pl.php` + `lang/en.php`; walidacja i błędy.
+- [x] `Translator` + `lang/pl.php` + `lang/en.php`; walidacja i błędy, tłumaczenia JS i maili (`feature/lab15-translations`).
 - [ ] PHPUnit: poprawne i błędne przypadki; `composer test`.
 - [ ] README finalne: screeny 5+5, ERD, architektura, testy, WCAG, Security Bingo, CRON, deploy.
 - [x] Produkcyjny `compose.production.yaml`: Caddy (HTTPS), nginx, PHP-FPM, PostgreSQL, test lokalny na `https://localhost` (Lab 14).
