@@ -21,6 +21,7 @@
 | `16-lab15-evaluation.md` | Lab 15: audyt 36 kryteriów, punktacja, test clean-clone, plan podniesienia oceny |
 | `17-wcag-audit.md` | raport WCAG: Lighthouse 100/100, axe-core 0 naruszeń, zrzuty w `wcag/` |
 | `18-lab15-translations.md` | Lab 15: tłumaczenia PL/EN, `Translator`, `lang/`, `i18n.js`, CSP, testy |
+| `19-lab15-final.md` | Lab 15 final: PHPUnit, CRON, upload avatara, zrzuty ekranu, Security Bingo, wynik 35/36 bez publicznego deploy |
 | `requirements-lab15.txt` | kopia treści Lab 15 — 36 kryteriów oceny |
 
 ## Kolejność czytania
@@ -42,5 +43,6 @@
 - Lab 12 (Security Bingo, CSRF, XSS, SQLi, rate limiting, bezpieczne sesje, HTTPS): gotowe i zmergowane,
 - Lab 13 (Mailpit, e-mail powitalny, obsługa awarii SMTP): gotowe i zmergowane (PR #18),
 - Lab 14 (produkcyjny compose z Caddy, HTTPS, nginx, PHP-FPM i PostgreSQL): gotowe i przetestowane lokalnie na `https://localhost`, zmergowane (PR #19, `53cf78f`),
-- Lab 15: audyt 36 kryteriów w `16-lab15-evaluation.md` — **31,5/36 (87,5%, 4,5)** po dodaniu Fetch POST, raportu WCAG i tłumaczeń PL/EN (`18-lab15-translations.md`) na branchu `feature/lab15-translations`,
-- następny krok: merge brancha tłumaczeń, publiczny deploy/VPS + link w README, testy PHPUnit, CRON i upload avatara.
+- Lab 15: audyt 36 kryteriów w `16-lab15-evaluation.md` — **31,5/36 (87,5%, 4,5)** po tłumaczeniach (`18-lab15-translations.md`, zmergowane w PR #21);
+- Lab 15 final na branchu `feature/lab15-final`: testy PHPUnit (27 testów), CRON, upload avatara, 5+5 zrzutów ekranu i aktualizacja README — **35,0/36 (97,2%, 5,0)** bez publicznego deploy (`19-lab15-final.md`);
+- następny krok: merge brancha `feature/lab15-final`; opcjonalnie (poza zakresem tego etapu) publiczny deploy/VPS + link w README.

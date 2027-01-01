@@ -10,7 +10,7 @@ Projekt ocenia **36 kryteriów**, po 1 / 0,5 / 0 pkt. Warunek konieczny: backend
 
 Progi: 34–36 = 5.0; 29,5–33,5 = 4.5; 26–29 = 4.0; 22–25,5 = 3.5; 18,5–21,5 = 3.0; 0–18 = 2.0.
 
-Stan na 2026-12-28: **Lab 1–14 gotowe i zmergowane do `main`** (Lab 12 — PR #16, Lab 13 — PR #18, Lab 14 — PR #19, `53cf78f`). **Lab 15: audyt 36 kryteriów — 31,5/36 (87,5%, 4,5)** po dodaniu Fetch POST, raportu WCAG i tłumaczeń PL/EN na branchu `feature/lab15-translations`; szczegóły: `16-lab15-evaluation.md`, `17-wcag-audit.md` i `18-lab15-translations.md`.
+Stan na 2027-01-01: **Lab 1–14 gotowe i zmergowane do `main`** (Lab 12 — PR #16, Lab 13 — PR #18, Lab 14 — PR #19, `53cf78f`; Lab 15 translations — PR #21, `080a42e`). **Lab 15 final (testy PHPUnit, CRON, upload avatara, zrzuty ekranu, README) — 35,0/36 (97,2%, 5,0) bez publicznego deploy** na branchu `feature/lab15-final`; brakuje wyłącznie 1,0 pkt za publiczny deploy/link w README. Szczegóły: `16-lab15-evaluation.md`, `17-wcag-audit.md`, `18-lab15-translations.md` i `19-lab15-final.md`.
 
 ## 2. Czy laby 1–15 pokrywają 36 kryteriów?
 
