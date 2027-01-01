@@ -21,6 +21,7 @@ final readonly class User
         public string $role,
         public string $passwordHash,
         public bool $isBlocked = false,
+        public ?string $avatarPath = null,
     ) {
     }
 

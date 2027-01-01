@@ -103,16 +103,16 @@ VALUES
 
 -- Rezerwacje demonstracyjne pokazują wszystkie statusy w panelu.
 INSERT INTO bookings
-    (id, user_id, tutor_id, topic, price, slot, student_name, email, note, status, created_at)
+    (id, user_id, tutor_id, topic, price, slot, student_name, email, note, status, scheduled_at, created_at)
 VALUES
     ('BK-DEMO-001', 1, 1, 'Geometria analityczna', 110, 'czw. 29.10 18:00',
-     'Zosia Nowak', 'student@maturakorki.pl', 'Mam problem z wektorami.', 'pending', '2026-10-20 10:00:00+02'),
+     'Zosia Nowak', 'student@maturakorki.pl', 'Mam problem z wektorami.', 'pending', CURRENT_TIMESTAMP + INTERVAL '2 days', '2026-10-20 10:00:00+02'),
     ('BK-DEMO-002', 1, 2, 'Prawdopodobieństwo', 95, 'wt. 03.11 17:00',
-     'Zosia Nowak', 'student@maturakorki.pl', '', 'accepted', '2026-10-21 12:30:00+02'),
+     'Zosia Nowak', 'student@maturakorki.pl', '', 'accepted', CURRENT_TIMESTAMP + INTERVAL '20 hours', '2026-10-21 12:30:00+02'),
     ('BK-DEMO-003', 1, 3, 'Trygonometria', 130, 'wt. 20.10 17:00',
-     'Zosia Nowak', 'student@maturakorki.pl', 'Proszę o zadania z arkuszy.', 'completed', '2026-10-10 09:15:00+02'),
+     'Zosia Nowak', 'student@maturakorki.pl', 'Proszę o zadania z arkuszy.', 'completed', CURRENT_TIMESTAMP - INTERVAL '3 days', '2026-10-10 09:15:00+02'),
     ('BK-DEMO-004', 1, 4, 'Planimetria', 85, 'czw. 15.10 18:00',
-     'Zosia Nowak', 'student@maturakorki.pl', '', 'cancelled', '2026-10-01 18:40:00+02');
+     'Zosia Nowak', 'student@maturakorki.pl', '', 'cancelled', CURRENT_TIMESTAMP - INTERVAL '10 days', '2026-10-01 18:40:00+02');
 
 -- Terminy z aktywnymi rezerwacjami demonstracyjnymi nie są już wolne.
 UPDATE tutor_slots SET is_available = FALSE

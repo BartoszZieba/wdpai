@@ -20,6 +20,10 @@ Status: zaimplementowany na branchu `feature/lab12-security` (na bazie Lab 11).
 
 Nowe pliki: `src/Support/Request.php`, `src/Repository/LoginAttemptRepository.php`, `database/004_lab12_security.sql`, `docker/php/security.ini`.
 
+## Aktualizacja Lab 15 — bezpieczny upload avatara
+
+Upload avatara zrealizowano w Lab 15 (`POST /profile/avatar`, `src/services/AvatarService.php`, `src/controllers/ProfileController.php`). Backend sprawdza rozmiar (max 2 MB), rzeczywisty MIME przez `finfo` (JPEG/PNG/WebP), typ i wymiary przez `getimagesize` (max 4096×4096), nadaje losową nazwę `bin2hex(random_bytes(16))` i zapisuje plik w `public/uploads/avatars/`; w bazie (kolumna `users.avatar_path`) jest wyłącznie względny URL. Formularz na `/dashboard` wymaga sesji i CSRF. Stary plik jest usuwany tylko po udanym zapisie i tylko w katalogu uploadów. Testy: `tests/Unit/AvatarServiceTest.php` oraz test HTTP opisany w `19-lab15-final.md`.
+
 ## Security Bingo 5×5
 
 Legenda: ✅ = spełnione; ✅* = spełnione z uzasadnioną zmianą implementacji (opis pod tabelą).
@@ -85,6 +89,8 @@ Lokalny Docker działa na `http://localhost:8080`, więc domyślnie `APP_FORCE_H
 | Hasła w logach i `login_attempts` | 0 trafień; w logach tylko e-mail/IP |
 | `display_errors` / `expose_php` | wyłączone (`security.ini`) |
 | Playwright: walidacja hasła, motyw, konsola | brak błędów konsoli; komunikaty i przełącznik motywu działają |
+| Upload avatara (Lab 15): poprawny PNG, CSRF, podgląd w nagłówku | 303 → `/dashboard#avatar`, plik `/uploads/avatars/<hash>.png` 200 `image/png`, komunikat sukcesu |
+| Upload avatara: tekst zamiast obrazu, plik > 2 MB, pusty plik | odrzucone przez `AvatarService` (`AvatarUploadException`) |
 
 Po testach baza jest czysta: 3 konta demo, 4 rezerwacje demo, `login_attempts` puste.
 
@@ -108,4 +114,4 @@ Konta demo (hasło `MaturaKorki123!`):
 - Brak weryfikacji e-mail, resetu hasła i CAPTCHA; rate limiting działa na e-mail/IP i nie zastępuje WAF.
 - Brak HTTPS w lokalnym Dockerze — produkcja wymaga certyfikatu i `APP_FORCE_HTTPS=1`.
 - Testy są ręczne (curl/Playwright); automatyczne testy PHPUnit są planowane w Lab 14.
-- Brak uploadu plików — to zakres Lab 13.
+- Upload avatara zaimplementowano w Lab 15 (`19-lab15-final.md`); nadal brak uploadu innych typów plików.

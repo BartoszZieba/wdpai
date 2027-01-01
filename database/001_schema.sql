@@ -9,6 +9,7 @@ CREATE TABLE users (
     role          VARCHAR(20) NOT NULL DEFAULT 'student'
                   CHECK (role IN ('student', 'tutor', 'admin')),
     is_blocked    BOOLEAN NOT NULL DEFAULT FALSE,
+    avatar_path   VARCHAR(255),
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -92,6 +93,8 @@ CREATE TABLE bookings (
     note         TEXT NOT NULL DEFAULT '',
     status       VARCHAR(20) NOT NULL DEFAULT 'pending'
                  CHECK (status IN ('pending', 'accepted', 'completed', 'cancelled', 'declined')),
+    scheduled_at TIMESTAMPTZ,
+    reminder_sent_at TIMESTAMPTZ,
     created_at   TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -101,6 +104,7 @@ CREATE INDEX idx_tutor_reviews_tutor ON tutor_reviews (tutor_id);
 CREATE INDEX idx_bookings_user ON bookings (user_id);
 CREATE INDEX idx_bookings_tutor ON bookings (tutor_id);
 CREATE INDEX idx_bookings_created ON bookings (created_at DESC);
+CREATE INDEX idx_bookings_reminder ON bookings (scheduled_at) WHERE reminder_sent_at IS NULL;
 
 -- Automatyczne ustawianie updated_at przy UPDATE.
 CREATE OR REPLACE FUNCTION set_updated_at()

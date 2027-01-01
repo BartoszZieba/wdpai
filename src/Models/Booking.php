@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\Translator;
+use DateTimeImmutable;
+use DateTimeZone;
 
 /**
  * Encja rezerwacji odtwarzana z tabeli bookings.
@@ -24,7 +26,42 @@ final class Booking
         public readonly string $note,
         public readonly string $status,
         public readonly string $createdAt,
+        public readonly ?string $scheduledAt = null,
+        public readonly ?string $reminderSentAt = null,
     ) {
+    }
+
+    /**
+     * Wyznacza datę lekcji z etykiety terminu w formacie "29.10 18:00".
+     * Zwraca null dla etykiet względnych (np. "dziś 19:00").
+     */
+    public static function scheduledAtFromSlot(
+        string $slot,
+        ?DateTimeImmutable $now = null,
+        ?DateTimeZone $timezone = null,
+    ): ?string {
+        if (preg_match('/(\d{1,2})\.(\d{1,2})(?:\s+|-)(\d{1,2}):(\d{2})/', $slot, $matches) !== 1) {
+            return null;
+        }
+
+        $day = (int) $matches[1];
+        $month = (int) $matches[2];
+        $hour = (int) $matches[3];
+        $minute = (int) $matches[4];
+
+        if (!checkdate($month, $day, 2024) || $hour > 23 || $minute > 59) {
+            return null;
+        }
+
+        $timezone ??= new DateTimeZone('Europe/Warsaw');
+        $now ??= new DateTimeImmutable('now', $timezone);
+        $candidate = $now->setDate((int) $now->format('Y'), $month, $day)->setTime($hour, $minute);
+
+        if ($candidate < $now) {
+            $candidate = $candidate->modify('+1 year');
+        }
+
+        return $candidate->format('Y-m-d H:i:s');
     }
 
     public function statusLabel(): string
@@ -102,6 +139,8 @@ final class Booking
             'note' => $this->note,
             'status' => $this->status,
             'created_at' => $this->createdAt,
+            'scheduled_at' => $this->scheduledAt,
+            'reminder_sent_at' => $this->reminderSentAt,
         ];
     }
 }

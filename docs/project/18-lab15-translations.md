@@ -93,7 +93,7 @@ CSP pozostało bez zmian (`script-src 'self'`).
 - Locale jest zapamiętywane w sesji, nie w osobnym profilu użytkownika w bazie.
 - Treści wpisane przez użytkowników (np. notatka do rezerwacji, własne opinie) nie są tłumaczone; tłumaczone są dane słownikowe i seedowane.
 - Brak automatycznych testów PHPUnit dla tłumaczeń; testy wykonano skryptami HTTP i CDP.
-- Tłumaczenia dodały 1 pkt do audytu Lab 15: **31,5 / 36 (87,5%, 4,5)**. Do progu 5,0 nadal brakuje 2,5 pkt (najbliżej: testy jednostkowe, CRON, upload avatara).
+- Tłumaczenia dodały 1 pkt do audytu Lab 15: **31,5 / 36 (87,5%, 4,5)** w momencie wdrożenia. Po finalnym branchu `feature/lab15-final` (testy, CRON, upload, screeny) wynik to **35,0 / 36 (97,2%, 5,0)** bez publicznego deploy — patrz `19-lab15-final.md`.
 
 ## 6. Pliki
 

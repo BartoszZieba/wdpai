@@ -1,4 +1,49 @@
+<?php
+$profileErrors = isset($profileErrors) && is_array($profileErrors) ? $profileErrors : [];
+$profileNotice = isset($profileNotice) && is_string($profileNotice) ? $profileNotice : null;
+$currentUser = $currentUser ?? null;
+?>
 <main class="dashboard-page">
+    <?php if (is_array($currentUser)): ?>
+        <section class="profile-card" id="avatar" aria-labelledby="profile-avatar-title">
+            <div class="profile-card__avatar">
+                <?php if (!empty($currentUser['avatar'])): ?>
+                    <img class="avatar avatar--large avatar--image" src="<?= $this->e((string) $currentUser['avatar']) ?>" alt="<?= $this->e($this->t('profile.avatar_current')) ?>" width="80" height="80">
+                <?php else: ?>
+                    <span class="avatar avatar--large" aria-hidden="true"><?= $this->e((string) $currentUser['initials']) ?></span>
+                <?php endif; ?>
+            </div>
+            <div class="profile-card__body">
+                <h2 id="profile-avatar-title"><?= $this->e($this->t('profile.avatar_title')) ?></h2>
+                <p><?= $this->e($this->t('profile.avatar_text')) ?></p>
+
+                <?php if ($profileNotice !== null): ?>
+                    <p class="form-notice" role="status"><?= $this->e($profileNotice) ?></p>
+                <?php endif; ?>
+
+                <?php if ($profileErrors !== []): ?>
+                    <div class="form-alert" role="alert">
+                        <ul>
+                            <?php foreach ($profileErrors as $message): ?>
+                                <li><?= $this->e((string) $message) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <form action="/profile/avatar" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= $this->e($csrfToken ?? \App\Support\Session::csrfToken()) ?>">
+                    <div class="field">
+                        <label for="avatar"><?= $this->e($this->t('profile.avatar_choose')) ?></label>
+                        <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required>
+                        <p class="field-hint"><?= $this->e($this->t('profile.avatar_hint')) ?></p>
+                    </div>
+                    <button class="button button--primary" type="submit"><?= $this->e($this->t('profile.avatar_submit')) ?></button>
+                </form>
+            </div>
+        </section>
+    <?php endif; ?>
+
     <h1><?= $this->e($this->t('dashboard.title')) ?></h1>
     <p><?= $this->e($this->t('dashboard.subtitle')) ?></p>
 

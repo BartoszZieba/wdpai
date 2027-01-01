@@ -127,6 +127,7 @@ final class BookingController extends AppController
             note: $data['note'],
             status: 'pending',
             createdAt: date('Y-m-d H:i:s'),
+            scheduledAt: Booking::scheduledAtFromSlot($data['slot']),
         );
 
         try {

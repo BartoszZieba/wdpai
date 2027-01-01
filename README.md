@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu **Projektowanie Aplikacji Internetowych (WDPAI
 
 Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematyki. Pozwala filtrować profile po poziomie i dziale, sprawdzić opinie, zarezerwować termin i zarządzać lekcjami w panelu ucznia.
 
-> Etap Lab 15: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania i bezpieczne cookies. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit. Administrator zarządza kontami przez chronione API JSON i panel Fetch API. Przygotowano osobny konfig produkcyjny z Caddy (automatyczny HTTPS), nginx, PHP-FPM i PostgreSQL. Interfejs jest dostępny po polsku i angielsku — z przełącznikiem języka w nagłówku, tłumaczeniem walidacji i komunikatów JS.
+> Etap Lab 15: dane korepetytorów, terminów, opinii, rezerwacji i kont są w PostgreSQL. Aplikacja korzysta z PDO, encji i repozytoriów, ma działające logowanie, rejestrację, sesję, CSRF i wylogowanie oraz zabezpieczenia z Security Bingo: prepared statements, escaping, CSP, rate limiting logowania, bezpieczne cookies i bezpieczny upload avatara. Po utworzeniu konta wysyłana jest personalizowana wiadomość powitalna przez lokalny SMTP Mailpit, a usługa CRON wysyła przypomnienia o lekcjach w ciągu 24 godzin. Administrator zarządza kontami przez chronione API JSON i panel Fetch API. Projekt zawiera testy PHPUnit, tłumaczenia PL/EN oraz konfigurację produkcyjną Caddy/nginx/PHP-FPM/PostgreSQL. Publiczny deploy nie jest częścią tego etapu.
 
 ## Funkcje
 
@@ -18,6 +18,9 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | Panel ucznia | Najbliższe lekcje, historia i opinie z bazy (`/dashboard`) |
 | Konta | Rejestracja, logowanie i wylogowanie; hasła jako `password_hash`, sesja, CSRF i ochrona stron |
 | E-mail powitalny | Po rejestracji `MailService` wysyła wiadomość przez SMTP `mailpit:1025`; błąd poczty nie cofa konta |
+| CRON — przypomnienia | Usługa `cron` i `bin/send-reminders.php`: przypomnienie 24 h przed lekcją, idempotentny claim i log |
+| Upload avatara | `POST /profile/avatar`: walidacja MIME/rozmiaru/wymiarów, losowa nazwa, zapis w `public/uploads/avatars/`, URL w `users.avatar_path` |
+| Testy jednostkowe | PHPUnit 11: `phpunit.xml`, `tests/Unit` i `tests/Feature` (walidacja, routing, tłumaczenia, avatary, repozytorium przypomnień) |
 | Bezpieczeństwo | Security Bingo: prepared statements, escaping, CSP, rate limiting (3 próby / 15 min), bezpieczne cookies, HTTPS w produkcji |
 | Walidacja JS | Komunikaty przy polach, podsumowanie błędów, licznik notatki i podgląd terminu (`public/js/forms.js`) |
 | Panel administratora | Lista kont, tworzenie konta, blokowanie/odblokowanie i usuwanie przez Fetch API (`/admin/users`) |
@@ -28,6 +31,18 @@ Aplikacja internetowa dla maturzystów, którzy szukają korepetytora z matematy
 | Nawigacja mobilna | Hamburger, panel pełnoekranowy, obsługa `Escape` i fokusu |
 | Druk | Osobny widok `@media print` bez nawigacji i formularzy |
 | Obsługa błędów | 404 dla nieznanych adresów, 500 dla wyjątków aplikacji |
+
+## Zrzuty ekranu
+
+Zrzuty pochodzą z działającej aplikacji (Docker Compose, dane demo, motyw jasny) i zostały wykonane 2026-01-01. Desktop: `1440×900`, mobile: `390×844` (pełna strona). Więcej plików: `docs/project/screenshots/`.
+
+| Desktop | Mobile |
+|---|---|
+| <img src="docs/project/screenshots/desktop-01-home.png" alt="Strona główna — desktop" width="520"> | <img src="docs/project/screenshots/mobile-01-home.png" alt="Strona główna — mobile" width="190"> |
+| <img src="docs/project/screenshots/desktop-02-tutors.png" alt="Lista korepetytorów — desktop" width="520"> | <img src="docs/project/screenshots/mobile-02-tutors.png" alt="Lista korepetytorów — mobile" width="190"> |
+| <img src="docs/project/screenshots/desktop-03-tutor-profile.png" alt="Profil korepetytora — desktop" width="520"> | <img src="docs/project/screenshots/mobile-03-tutor-profile.png" alt="Profil korepetytora — mobile" width="190"> |
+| <img src="docs/project/screenshots/desktop-04-booking.png" alt="Rezerwacja — desktop" width="520"> | <img src="docs/project/screenshots/mobile-04-booking.png" alt="Rezerwacja — mobile" width="190"> |
+| <img src="docs/project/screenshots/desktop-05-dashboard.png" alt="Panel ucznia — desktop" width="520"> | <img src="docs/project/screenshots/mobile-05-dashboard.png" alt="Panel ucznia — mobile" width="190"> |
 
 ## Tech stack
 
@@ -57,7 +72,7 @@ docker compose up --build -d
 
 Aplikacja: http://localhost:8080
 
-Baza inicjalizuje się automatycznie przy pierwszym uruchomieniu wolumenu (`database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql`, `database/004_lab12_security.sql`). Aby odtworzyć bazę od zera:
+Baza inicjalizuje się automatycznie przy pierwszym uruchomieniu wolumenu (`database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql`, `database/004_lab12_security.sql`, `database/005_lab15_final.sql`). Aby odtworzyć bazę od zera:
 
 ```bash
 docker compose down -v
@@ -100,6 +115,7 @@ erDiagram
         varchar email UK
         varchar password_hash
         varchar role "student | tutor | admin"
+        varchar avatar_path
         boolean is_blocked
         timestamptz created_at
     }
@@ -163,6 +179,8 @@ erDiagram
         varchar email
         text note
         varchar status
+        timestamptz scheduled_at "termin lekcji wyliczony ze slotu"
+        timestamptz reminder_sent_at "claim przypomnienia CRON"
         timestamptz created_at
     }
 ```
@@ -185,6 +203,7 @@ Relacje wynikają z kluczy obcych w `database/001_schema.sql`: usunięcie użytk
 | GET | `/register` | `SecurityController::register` |
 | POST | `/register` | `SecurityController::registerSubmit` |
 | POST | `/logout` | `SecurityController::logout` |
+| POST | `/profile/avatar` | `ProfileController::uploadAvatar` (upload avatara, sesja + CSRF) |
 | GET | `/language` | `LanguageController::index` (zmiana języka PL/EN + bezpieczny redirect) |
 | GET | `/i18n-config.js` | `LanguageController::config` (konfiguracja tłumaczeń dla JS, zgodna z CSP) |
 | GET | `/admin/users` | `AdminController::users` (tylko admin) |
@@ -239,7 +258,8 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
 ├── compose.production.yaml  # produkcja: Caddy + nginx + PHP-FPM + PostgreSQL
 ├── Caddyfile                # automatyczny HTTPS i reverse_proxy
 ├── .env.production.example  # szablon konfiguracji produkcji
-├── database/              # schemat, seed i migracje 003/004 (init PostgreSQL)
+├── bin/send-reminders.php  # CRON: przypomnienia o lekcjach (24 h)
+├── database/              # schemat, seed i migracje 003/004/005 (init PostgreSQL)
 ├── lang/                  # katalogi tłumaczeń: pl.php, en.php
 ├── docker/                # obrazy nginx, PHP, PostgreSQL
 ├── public/                # jedyny publiczny katalog (front controller)
@@ -253,6 +273,7 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
 │   ├── js/users.js        # Fetch API: lista, blokowanie, usuwanie kont
 │   ├── js/nav.js          # mobilne menu (hamburger, Escape, fokus)
 │   ├── favicon.svg
+│   ├── uploads/avatars/   # avatary użytkowników (pliki ignorowane przez Git)
 │   ├── index.php
 │   └── views/             # layout.html.php + szablony + partials/ (m.in. language-switch) + auth/
 └── src/
@@ -261,15 +282,15 @@ Konto zapisujemy przed wysyłką. Gdy Mailpit jest niedostępny, rejestracja ko�
     ├── Database.php       # połączenie PDO z PostgreSQL
     ├── Models/            # Tutor, Booking, User — encje readonly
     ├── Repository/        # TutorRepository, BookingRepository, UserRepository, LoginAttemptRepository
-    ├── Exceptions/        # SlotUnavailableException, EmailAlreadyExistsException
+    ├── Exceptions/        # SlotUnavailableException, EmailAlreadyExistsException, AvatarUploadException
     ├── Validation/        # BookingValidator, AuthValidator — reguły formularzy
-    ├── services/          # MailService — klient SMTP dla Mailpita (Lab 13)
+    ├── services/          # MailService (SMTP) i AvatarService (bezpieczny upload)
     └── Support/           # Session (CSRF, flash), Auth (sesja użytkownika), Request (HTTPS, nagłówki, IP), Translator (PL/EN)
 ```
 
 Przepływ żądania: `public/index.php` → `App\Routing` → kontroler → `AppController::render()` → widok → `layout.html.php`. Zależności (PDO i repozytoria) są składane w `public/index.php` i przekazywane kontrolerom przez fabrykę w routerze.
 
-Dane korepetytorów, terminów, opinii, rezerwacji i kont pochodzą z PostgreSQL. Schemat, seed i migracje: `database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql` i `database/004_lab12_security.sql`; szczegóły: `docs/project/08-lab7-8-database.md`, `docs/project/10-lab9-auth.md`, `docs/project/12-lab11-fetch.md`, `docs/project/13-lab12-security.md`, `docs/project/14-lab13-mail.md` i `docs/project/15-lab14-deploy.md`.
+Dane korepetytorów, terminów, opinii, rezerwacji i kont pochodzą z PostgreSQL. Schemat, seed i migracje: `database/001_schema.sql`, `database/002_seed.sql`, `database/003_lab11_users_block.sql`, `database/004_lab12_security.sql` i `database/005_lab15_final.sql`; szczegóły: `docs/project/08-lab7-8-database.md`, `docs/project/10-lab9-auth.md`, `docs/project/12-lab11-fetch.md`, `docs/project/13-lab12-security.md`, `docs/project/14-lab13-mail.md`, `docs/project/15-lab14-deploy.md` i `docs/project/19-lab15-final.md`.
 
 ## Konfiguracja
 
@@ -326,6 +347,8 @@ Najważniejsze zachowania: po 3 nieudanych próbach logowania formularz jest blo
 
 `* D1` — zamiast globalnego singletonu jest jedna instancja `UserRepository` na żądanie, wstrzykiwana z `public/index.php` (DI). `* E1` — wymuszenie HTTPS jest konfigurowalne przez `APP_FORCE_HTTPS`; lokalny Docker działa po HTTP, produkcja ustawia `1`.
 
+**Bezpieczny upload avatara (kryteria 27 i 34):** `POST /profile/avatar` wymaga zalogowania i CSRF; `AvatarService` sprawdza rozmiar (max 2 MB), rzeczywisty MIME przez `finfo` (JPEG/PNG/WebP), typ i wymiary obrazu przez `getimagesize` (max 4096×4096), nadaje losową nazwę `bin2hex(random_bytes(16))`, zapisuje plik w dedykowanym `public/uploads/avatars/`, a w bazie przechowuje wyłącznie względny URL `users.avatar_path`. Stary plik jest usuwany dopiero po udanym zapisie i tylko w katalogu uploadów. Dowód: `src/services/AvatarService.php`, test HTTP i `tests/Unit/AvatarServiceTest.php`.
+
 ## Panel administratora i API (Lab 11)
 
 Panel `/admin/users` jest dostępny tylko dla administratora i pobiera dane asynchronicznie przez Fetch API. Endpointy zwracają wyłącznie JSON, nigdy `password_hash`:
@@ -357,7 +380,32 @@ Interfejs działa w języku polskim (domyślnym) i angielskim. Przełącznik `PL
 
 Tłumaczone są widoki, walidatory, komunikaty API, e-maile `MailService` oraz komunikaty JavaScript (`public/js/i18n.js` → `window.MK`). Konfiguracja dla przeglądarki jest serwowana jako zewnętrzny plik `/i18n-config.js`, ponieważ CSP `script-src 'self'` blokuje skrypty inline. Szczegóły, bezpieczeństwo przekierowań i wyniki testów: `docs/project/18-lab15-translations.md`.
 
-Audyt Lab 15 po dodaniu tłumaczeń: **31,5 / 36 (87,5%, 4,5)**.
+## Testy
+
+Testy jednostkowe i integracyjne uruchamiamy w kontenerze PHP:
+
+```bash
+# najpierw uruchom stack (baza musi działać dla testu repozytorium)
+docker compose up -d --build
+docker compose exec -T php vendor/bin/phpunit
+```
+
+Lokalny wynik: **OK (27 tests, 73 assertions)**. Test `tests/Feature/BookingReminderRepositoryTest.php` korzysta z PostgreSQL i danych demo; poza Dockerem jest automatycznie pomijany, jeśli baza jest niedostępna. Zakres: `Booking`, `BookingValidator`, `Routing`, `Translator`, `AvatarService` oraz repozytorium przypomnień (claim/release, cancelled).
+
+## CRON i przypomnienia
+
+Usługa `cron` w `docker-compose.yaml` co 300 s uruchamia skrypt `php /app/bin/send-reminders.php`. Skrypt szuka rezerwacji `pending`/`accepted` z `scheduled_at` w najbliższych 24 godzinach i bez `reminder_sent_at`, atomowo zajmuje ją przez `reminder_sent_at` (idempotencja) i wysyła e-mail przez `MailService` do Mailpita. Błąd SMTP zwalnia claim i zostawia wpis do ponowienia; wynik trafia do logów (`docker compose logs cron`).
+
+```bash
+docker compose exec -T php php bin/send-reminders.php
+docker compose logs --tail=20 cron
+```
+
+## Upload avatara
+
+Po zalogowaniu użytkownik zmienia zdjęcie w karcie „Twój avatar” na `/dashboard` (`multipart/form-data`, pole `avatar`, CSRF). Backend używa `src/services/AvatarService.php`: waliduje rozmiar (max 2 MB), MIME przez `finfo`, typ i wymiary przez `getimagesize` (max 4096×4096), losuje nazwę pliku i zapisuje go w `public/uploads/avatars/`; w `users.avatar_path` trzyma wyłącznie URL. Nagłówek renderuje zdjęcie, a gdy go nie ma — inicjały. Szczegóły i testy: `docs/project/19-lab15-final.md`.
+
+Audyt Lab 15 po tłumaczeniach, testach, CRON i uploadzie: **35,0 / 36 (97,2%, 5,0)** — brakuje wyłącznie 1,0 pkt związanego z publicznym wdrożeniem (publiczny URL i link w README). Publiczny deploy nie jest wykonywany w tym etapie. Pełny opis: `docs/project/19-lab15-final.md`.
 
 ## Autorzy
 

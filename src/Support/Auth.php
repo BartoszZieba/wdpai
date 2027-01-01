@@ -23,18 +23,21 @@ final class Auth
             session_regenerate_id(true);
         }
 
-        Session::set(self::SESSION_KEY, [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'role' => $user->role,
-            'initials' => $user->initials(),
-        ]);
+        self::store($user);
         Session::set('logged_in_at', time());
     }
 
     /**
-     * @return array{id: int, name: string, email: string, role: string, initials: string}|null
+     * Odświeża dane konta w sesji po zmianie profilu (np. uploadzie avatara),
+     * bez ponownego generowania identyfikatora sesji.
+     */
+    public static function refresh(User $user): void
+    {
+        self::store($user);
+    }
+
+    /**
+     * @return array{id: int, name: string, email: string, role: string, initials: string, avatar: string|null}|null
      */
     public static function user(): ?array
     {
@@ -49,6 +52,7 @@ final class Auth
         $email = $user['email'] ?? null;
         $role = $user['role'] ?? null;
         $initials = $user['initials'] ?? null;
+        $avatar = $user['avatar'] ?? null;
 
         if (!is_int($id) || !is_string($name) || !is_string($email) || !is_string($role)) {
             return null;
@@ -60,6 +64,7 @@ final class Auth
             'email' => $email,
             'role' => $role,
             'initials' => is_string($initials) && $initials !== '' ? $initials : '?',
+            'avatar' => is_string($avatar) && $avatar !== '' ? $avatar : null,
         ];
     }
 
@@ -95,6 +100,18 @@ final class Auth
         }
 
         return $url;
+    }
+
+    private static function store(User $user): void
+    {
+        Session::set(self::SESSION_KEY, [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'initials' => $user->initials(),
+            'avatar' => $user->avatarPath,
+        ]);
     }
 
     public static function logout(): void
