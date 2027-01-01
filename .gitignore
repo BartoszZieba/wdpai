@@ -7,3 +7,5 @@ vendor/
 node_modules/
 docker/data/
 *.log
+
+.phpunit.cache/
