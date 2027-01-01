@@ -50,9 +50,9 @@ final class BookingRepository
 
             $statement = $this->connection->prepare(
                 'INSERT INTO bookings
-                    (id, user_id, tutor_id, topic, price, slot, student_name, email, note, status, created_at)
+                    (id, user_id, tutor_id, topic, price, slot, student_name, email, note, status, created_at, scheduled_at)
                  VALUES
-                    (:id, :user_id, :tutor_id, :topic, :price, :slot, :student_name, :email, :note, :status, :created_at)',
+                    (:id, :user_id, :tutor_id, :topic, :price, :slot, :student_name, :email, :note, :status, :created_at, :scheduled_at)',
             );
             $statement->execute([
                 'id' => $booking->id,
@@ -66,6 +66,7 @@ final class BookingRepository
                 'note' => $booking->note,
                 'status' => $booking->status,
                 'created_at' => $booking->createdAt,
+                'scheduled_at' => $booking->scheduledAt,
             ]);
 
             $this->connection->commit();
@@ -145,10 +146,64 @@ final class BookingRepository
         return $row === false ? null : $this->mapRow($row);
     }
 
+    /**
+     * Rezerwacje w ciągu najbliższych 24 godzin, którym nie wysłano jeszcze przypomnienia.
+     *
+     * @return list<Booking>
+     */
+    public function dueForReminder(): array
+    {
+        $statement = $this->connection->query(
+            $this->selectSql() . " WHERE b.status IN ('pending', 'accepted')
+                 AND b.reminder_sent_at IS NULL
+                 AND b.scheduled_at IS NOT NULL
+                 AND b.scheduled_at > NOW()
+                 AND b.scheduled_at <= NOW() + INTERVAL '24 hours'
+             ORDER BY b.scheduled_at ASC, b.id ASC",
+        );
+
+        return array_map(
+            fn (array $row): Booking => $this->mapRow($row),
+            $statement->fetchAll(),
+        );
+    }
+
+    /**
+     * Rezerwuje rezerwację do wysłania przypomnienia. Warunek
+     * reminder_sent_at IS NULL zapewnia idempotencję przy równoległych
+     * uruchomieniach CRON-a — tylko jeden proces wygra aktualizację.
+     */
+    public function claimReminder(string $id): bool
+    {
+        $statement = $this->connection->prepare(
+            'UPDATE bookings
+             SET reminder_sent_at = NOW()
+             WHERE id = :id AND reminder_sent_at IS NULL',
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    /**
+     * Zwalnia rezerwację przypomnienia po błędzie wysyłki, żeby kolejny
+     * przebieg CRON-a mógł ponowić próbę.
+     */
+    public function releaseReminder(string $id): void
+    {
+        $statement = $this->connection->prepare(
+            'UPDATE bookings
+             SET reminder_sent_at = NULL
+             WHERE id = :id',
+        );
+        $statement->execute(['id' => $id]);
+    }
+
     private function selectSql(): string
     {
         return 'SELECT b.id, b.user_id, b.tutor_id, b.topic, b.price, b.slot,
                        b.student_name, b.email, b.note, b.status, b.created_at,
+                       b.scheduled_at, b.reminder_sent_at,
                        t.name AS tutor_name
                 FROM bookings b
                 JOIN tutors t ON t.id = b.tutor_id';
@@ -172,6 +227,8 @@ final class BookingRepository
             note: (string) $row['note'],
             status: (string) $row['status'],
             createdAt: substr((string) $row['created_at'], 0, 16),
+            scheduledAt: $row['scheduled_at'] === null ? null : (string) $row['scheduled_at'],
+            reminderSentAt: $row['reminder_sent_at'] === null ? null : (string) $row['reminder_sent_at'],
         );
     }
 }

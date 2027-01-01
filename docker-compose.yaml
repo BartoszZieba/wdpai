@@ -63,6 +63,34 @@ services:
     networks:
       - pg-network
 
+  # CRON: co 5 minut sprawdza lekcje w ciągu najbliższych 24 h i wysyła przypomnienia.
+  cron:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - .:/app
+    command: sh -c "while true; do php /app/bin/send-reminders.php; sleep 300; done"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-noreply@maturakorki.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-MaturaKorki}
+      MAIL_TIMEOUT: ${MAIL_TIMEOUT:-10}
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - pg-network
+
   # Ollama jest opcjonalna (profil "ai") - domyślnie nie jest pobierana ani uruchamiana.
   ollama:
     image: ollama/ollama:latest
