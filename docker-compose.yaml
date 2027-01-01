@@ -70,7 +70,7 @@ services:
       dockerfile: docker/php/Dockerfile
     volumes:
       - .:/app
-    command: sh -c "while true; do php /app/bin/send-reminders.php; sleep 300; done"
+    command: sh -c "until [ -f /app/vendor/autoload.php ] && [ -f /app/vendor/composer/autoload_psr4.php ]; do sleep 1; done; while true; do php /app/bin/send-reminders.php; sleep 300; done"
     environment:
       DB_HOST: db
       DB_PORT: 5432

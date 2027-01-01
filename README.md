@@ -387,10 +387,12 @@ Testy jednostkowe i integracyjne uruchamiamy w kontenerze PHP:
 ```bash
 # najpierw uruchom stack (baza musi działać dla testu repozytorium)
 docker compose up -d --build
+# jednorazowo po świeżym klonie — instaluje PHPUnit w ignorowanym vendor/
+docker compose exec -T php composer install --no-interaction --prefer-dist
 docker compose exec -T php vendor/bin/phpunit
 ```
 
-Lokalny wynik: **OK (27 tests, 73 assertions)**. Test `tests/Feature/BookingReminderRepositoryTest.php` korzysta z PostgreSQL i danych demo; poza Dockerem jest automatycznie pomijany, jeśli baza jest niedostępna. Zakres: `Booking`, `BookingValidator`, `Routing`, `Translator`, `AvatarService` oraz repozytorium przypomnień (claim/release, cancelled).
+Do działania aplikacji wystarcza autoloader generowany przy starcie; `composer install` jest potrzebny tylko do uruchomienia testów (PHPUnit jest zależnością deweloperską). Lokalny wynik: **OK (27 tests, 73 assertions)**. Test `tests/Feature/BookingReminderRepositoryTest.php` korzysta z PostgreSQL i danych demo; poza Dockerem jest automatycznie pomijany, jeśli baza jest niedostępna. Zakres: `Booking`, `BookingValidator`, `Routing`, `Translator`, `AvatarService` oraz repozytorium przypomnień (claim/release, cancelled).
 
 ## CRON i przypomnienia
 

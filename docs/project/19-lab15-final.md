@@ -19,10 +19,12 @@ Zakres: testy PHPUnit, CRON, upload avatara, zrzuty ekranu i dokumentacja. **Pub
 Polecenie:
 
 ```bash
+# jednorazowo po świeżym klonie (PHPUnit jest zależnością deweloperską)
+docker compose exec -T php composer install --no-interaction --prefer-dist
 docker compose exec -T php vendor/bin/phpunit
 ```
 
-Wynik lokalny: **OK (27 tests, 73 assertions)**.
+Wynik lokalny i na czystym klonie: **OK (27 tests, 73 assertions)**.
 
 ### CRON — przypomnienia o lekcjach
 
@@ -31,7 +33,7 @@ Wynik lokalny: **OK (27 tests, 73 assertions)**.
 - `BookingRepository::dueForReminder()` wybiera `pending`/`accepted` z terminem w najbliższych 24 godzinach i bez wysłanego przypomnienia.
 - `BookingRepository::claimReminder()` atomowo ustawia `reminder_sent_at` (warunek `IS NULL`), więc równoległe przebiegi nie wyślą duplikatu. `releaseReminder()` cofa claim po błędzie SMTP.
 - `bin/send-reminders.php` wysyła przez `MailService` wiadomość `Przypomnienie: lekcja w MaturaKorki już wkrótce`, loguje wynik na stdout/stderr i zwraca kod 1 przy błędach.
-- Usługa `cron` w `docker-compose.yaml` uruchamia skrypt co 300 sekund (`while true; ... sleep 300`), ma te same zmienne DB/SMTP co `php` i zależy od zdrowej bazy oraz Mailpita.
+- Usługa `cron` w `docker-compose.yaml` czeka na `vendor/autoload.php` wygenerowany przez usługę `php`, a potem uruchamia skrypt co 300 sekund (`while true; ... sleep 300`); ma te same zmienne DB/SMTP co `php` i zależy od zdrowej bazy oraz Mailpita.
 
 Test ręczny:
 
