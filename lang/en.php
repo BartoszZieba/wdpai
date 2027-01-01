@@ -380,6 +380,24 @@ return [
     'error.json_object' => 'JSON data must be an object.',
     'error.create_account' => 'Could not create the account.',
 
+    // Profile and avatar
+    'profile.avatar_title' => 'Your avatar',
+    'profile.avatar_text' => 'The photo shown in the header next to your name.',
+    'profile.avatar_current' => 'Current avatar',
+    'profile.avatar_choose' => 'Choose a file',
+    'profile.avatar_hint' => 'JPG, PNG or WebP, up to 2 MB.',
+    'profile.avatar_submit' => 'Change avatar',
+    'profile.avatar_success' => 'Your avatar has been updated.',
+    'profile.avatar_error' => 'Could not update your avatar.',
+    'avatar.error.missing' => 'Choose an avatar file.',
+    'avatar.error.too_large' => 'The avatar can be at most 2 MB.',
+    'avatar.error.upload' => 'Could not upload the file. Please try again.',
+    'avatar.error.type' => 'Only JPG, PNG and WebP files are allowed.',
+    'avatar.error.image' => 'The file is not a valid image.',
+    'avatar.error.dimensions' => 'The image can be at most 4096 × 4096 pixels.',
+    'avatar.error.invalid' => 'Invalid avatar file.',
+    'avatar.error.store' => 'Could not save the avatar.',
+
     // Welcome email
     'mail.welcome_subject' => 'Welcome to MaturaKorki, {name}!',
     'mail.welcome_body' => "Hi {name},\n\nthank you for creating an account at MaturaKorki.\nYou can now browse tutor profiles, check reviews and book a slot online.\n\nIf you did not create an account, ignore this message.\n\nBest regards,\nThe MaturaKorki team\n",
@@ -392,6 +410,10 @@ return [
     'mail.error_command' => 'Could not send the SMTP command.',
     'mail.error_disconnected' => 'The SMTP server closed the connection.',
     'mail.error_rejected' => 'The SMTP server rejected the command: {response}',
+
+    // CRON reminder about a lesson within 24 hours
+    'mail.reminder_subject' => 'Reminder: your MaturaKorki lesson is coming up',
+    'mail.reminder_body' => "Hi {name},\n\nthis is a reminder about your MaturaKorki lesson.\nTutor: {tutor}\nTopic: {topic}\nSlot: {slot}\n\nIf you cannot attend, contact the tutor or cancel the booking in your dashboard.\n\nBest regards,\nThe MaturaKorki team\n",
 
     // JavaScript messages
     '_js' => [

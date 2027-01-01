@@ -25,7 +25,11 @@ $accountUrl = $isAdmin ? '/admin/users' : '/dashboard';
     <div class="site-header__actions">
         <?php if ($isLoggedIn): ?>
             <a class="site-header__user" href="<?= $accountUrl ?>" aria-label="<?= $this->e($this->t('nav.account_label', ['name' => (string) $currentUser['name']])) ?>">
-                <span class="avatar" aria-hidden="true"><?= $this->e((string) $currentUser['initials']) ?></span>
+                <?php if (!empty($currentUser['avatar'])): ?>
+                    <img class="avatar avatar--image" src="<?= $this->e((string) $currentUser['avatar']) ?>" alt="" width="48" height="48">
+                <?php else: ?>
+                    <span class="avatar" aria-hidden="true"><?= $this->e((string) $currentUser['initials']) ?></span>
+                <?php endif; ?>
                 <span class="site-header__user-name"><?= $this->e((string) $currentUser['name']) ?></span>
             </a>
             <form class="site-header__logout" action="/logout" method="post">

@@ -794,6 +794,12 @@ input[type="checkbox"] {
     font-size: var(--text-xl);
 }
 
+.avatar--image {
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-muted);
+}
+
 .avatar--online::after {
     position: absolute;
     right: -0.05rem;
@@ -1597,6 +1603,65 @@ main > nav[aria-label="Ścieżka nawigacji"] a:hover {
 /* --------------------------------------------------------------------------
    14. Panel ucznia
    -------------------------------------------------------------------------- */
+
+.profile-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.profile-card__body {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.profile-card h2 {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-xl);
+}
+
+.profile-card p {
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+}
+
+.profile-card form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.profile-card .field {
+    flex: 1 1 14rem;
+    margin: 0;
+}
+
+.profile-card input[type="file"] {
+    max-width: 100%;
+}
+
+.profile-card .form-alert {
+    margin-bottom: var(--space-3);
+}
+
+.form-notice {
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--color-success);
+    border-radius: var(--radius-md);
+    color: var(--color-success);
+    background: var(--color-primary-soft);
+    font-size: var(--text-sm);
+}
 
 .dashboard-page > h1 {
     margin-bottom: var(--space-1);

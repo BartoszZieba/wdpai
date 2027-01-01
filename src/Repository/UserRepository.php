@@ -26,7 +26,7 @@ final class UserRepository
     public function findByEmail(string $email): ?User
     {
         $statement = $this->connection->prepare(
-            'SELECT id, name, email, role, password_hash, is_blocked
+            'SELECT id, name, email, role, password_hash, is_blocked, avatar_path
              FROM users
              WHERE LOWER(email) = LOWER(:email)
              LIMIT 1',
@@ -40,7 +40,7 @@ final class UserRepository
     public function find(int $id): ?User
     {
         $statement = $this->connection->prepare(
-            'SELECT id, name, email, role, password_hash, is_blocked
+            'SELECT id, name, email, role, password_hash, is_blocked, avatar_path
              FROM users
              WHERE id = :id
              LIMIT 1',
@@ -84,6 +84,20 @@ final class UserRepository
         return $users;
     }
 
+    public function updateAvatar(int $id, ?string $avatarPath): bool
+    {
+        $statement = $this->connection->prepare(
+            'UPDATE users
+             SET avatar_path = :avatar_path
+             WHERE id = :id',
+        );
+        $statement->bindValue(':avatar_path', $avatarPath, $avatarPath === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->rowCount() === 1;
+    }
+
     public function setBlocked(int $id, bool $isBlocked): bool
     {
         $statement = $this->connection->prepare(
@@ -122,7 +136,7 @@ final class UserRepository
         $statement = $this->connection->prepare(
             'INSERT INTO users (name, email, password_hash, role)
              VALUES (:name, :email, :password_hash, :role)
-             RETURNING id, name, email, role, password_hash, is_blocked',
+             RETURNING id, name, email, role, password_hash, is_blocked, avatar_path',
         );
 
         try {
@@ -165,6 +179,9 @@ final class UserRepository
             role: (string) $row['role'],
             passwordHash: (string) $row['password_hash'],
             isBlocked: (bool) ($row['is_blocked'] ?? false),
+            avatarPath: isset($row['avatar_path']) && $row['avatar_path'] !== ''
+                ? (string) $row['avatar_path']
+                : null,
         );
     }
 }

@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Models\Booking;
 use App\Repository\BookingRepository;
 use App\Support\Auth;
+use App\Support\Session;
 use App\Support\Translator;
 
 final class DashboardController extends AppController
@@ -45,6 +46,9 @@ final class DashboardController extends AppController
             default => $upcoming,
         };
 
+        $profileErrors = Session::pull('profile_errors', []);
+        $profileNotice = Session::pull('profile_notice');
+
         $this->render('dashboard', [
             'pageTitle' => Translator::t('meta.dashboard_title'),
             'headerVariant' => 'app',
@@ -53,6 +57,8 @@ final class DashboardController extends AppController
             'tab' => $tab,
             'lessons' => $visibleLessons,
             'reviewLesson' => $reviews[0] ?? null,
+            'profileErrors' => is_array($profileErrors) ? $profileErrors : [],
+            'profileNotice' => is_string($profileNotice) ? $profileNotice : null,
             'counts' => [
                 'upcoming' => count($upcoming),
                 'history' => count($history),

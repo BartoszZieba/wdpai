@@ -8,6 +8,7 @@ use App\Controller\BookingController;
 use App\Controller\DashboardController;
 use App\Controller\DefaultController;
 use App\Controller\LanguageController;
+use App\Controller\ProfileController;
 use App\Controller\SecurityController;
 use App\Controller\TutorController;
 use App\Controller\UserApiController;
@@ -17,6 +18,7 @@ use App\Repository\LoginAttemptRepository;
 use App\Repository\TutorRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Service\AvatarService;
 use App\Service\MailService;
 use App\Support\Request;
 use App\Support\Session;
@@ -36,6 +38,7 @@ try {
     $userRepository = new UserRepository($pdo);
     $loginAttemptRepository = new LoginAttemptRepository($pdo);
     $mailService = new MailService();
+    $avatarService = new AvatarService();
 
     /**
      * Punkt składania zależności: kontrolery dostają repozytoria,
@@ -47,6 +50,7 @@ try {
         $userRepository,
         $loginAttemptRepository,
         $mailService,
+        $avatarService,
     ): AppController {
         return match ($class) {
             DefaultController::class => new DefaultController($tutorRepository),
@@ -54,6 +58,7 @@ try {
             BookingController::class => new BookingController($tutorRepository, $bookingRepository),
             DashboardController::class => new DashboardController($bookingRepository),
             SecurityController::class => new SecurityController($userRepository, $loginAttemptRepository, $mailService),
+            ProfileController::class => new ProfileController($userRepository, $avatarService),
             AdminController::class => new AdminController(),
             UserApiController::class => new UserApiController($userRepository),
             LanguageController::class => new LanguageController(),
@@ -73,6 +78,7 @@ try {
     $routing->get('/booking/success', BookingController::class, 'success');
     $routing->post('/booking', BookingController::class, 'store');
     $routing->get('/dashboard', DashboardController::class, 'index');
+    $routing->post('/profile/avatar', ProfileController::class, 'uploadAvatar');
 
     // Konta: logowanie, rejestracja i bezpieczne wylogowanie (Lab 9).
     $routing->get('/login', SecurityController::class, 'login');

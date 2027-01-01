@@ -380,6 +380,24 @@ return [
     'error.json_object' => 'Dane JSON muszą być obiektem.',
     'error.create_account' => 'Nie udało się utworzyć konta.',
 
+    // Profil i avatar
+    'profile.avatar_title' => 'Twój avatar',
+    'profile.avatar_text' => 'Zdjęcie widoczne w nagłówku obok Twojego imienia.',
+    'profile.avatar_current' => 'Obecny avatar',
+    'profile.avatar_choose' => 'Wybierz plik',
+    'profile.avatar_hint' => 'JPG, PNG lub WebP, maksymalnie 2 MB.',
+    'profile.avatar_submit' => 'Zmień avatar',
+    'profile.avatar_success' => 'Avatar został zaktualizowany.',
+    'profile.avatar_error' => 'Nie udało się zmienić avatara.',
+    'avatar.error.missing' => 'Wybierz plik z avatarem.',
+    'avatar.error.too_large' => 'Avatar może mieć maksymalnie 2 MB.',
+    'avatar.error.upload' => 'Nie udało się wysłać pliku. Spróbuj ponownie.',
+    'avatar.error.type' => 'Dozwolone są tylko pliki JPG, PNG i WebP.',
+    'avatar.error.image' => 'Plik nie jest poprawnym obrazem.',
+    'avatar.error.dimensions' => 'Obraz może mieć maksymalnie 4096 × 4096 pikseli.',
+    'avatar.error.invalid' => 'Nieprawidłowy plik avatara.',
+    'avatar.error.store' => 'Nie udało się zapisać avatara.',
+
     // E-mail powitalny
     'mail.welcome_subject' => 'Witaj w MaturaKorki, {name}!',
     'mail.welcome_body' => "Cześć {name},\n\ndziękujemy za utworzenie konta w MaturaKorki.\nTeraz możesz przeglądać profile korepetytorów, sprawdzać opinie i rezerwować termin online.\n\nJeśli to nie Ty zakładasz konto, zignoruj tę wiadomość.\n\nPozdrawiamy,\nZespół MaturaKorki\n",
@@ -392,6 +410,10 @@ return [
     'mail.error_command' => 'Nie udało się wysłać polecenia SMTP.',
     'mail.error_disconnected' => 'Serwer SMTP przerwał połączenie.',
     'mail.error_rejected' => 'Serwer SMTP odrzucił polecenie: {response}',
+
+    // Przypomnienie CRON o lekcji w ciągu 24 godzin
+    'mail.reminder_subject' => 'Przypomnienie: lekcja w MaturaKorki już wkrótce',
+    'mail.reminder_body' => "Cześć {name},\n\nprzypominamy o Twojej lekcji w MaturaKorki.\nKorepetytor: {tutor}\nTemat: {topic}\nTermin: {slot}\n\nJeśli nie możesz wziąć udziału, skontaktuj się z korepetytorem lub anuluj rezerwację w panelu.\n\nPozdrawiamy,\nZespół MaturaKorki\n",
 
     // Komunikaty JS
     '_js' => [
